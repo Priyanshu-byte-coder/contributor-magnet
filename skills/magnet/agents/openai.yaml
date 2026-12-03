@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contributor Magnet"
+  short_description: "Make this repo contributor-friendly from end to end"
+  default_prompt: "Use $magnet to make this repo contributor-friendly."

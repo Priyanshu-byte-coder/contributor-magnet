@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Retain"
+  short_description: "Keep contributors coming back"
+  default_prompt: "Use $magnet-retain to plan contributor recognition and retention."

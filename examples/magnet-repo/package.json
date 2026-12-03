@@ -1,0 +1,12 @@
+{
+  "name": "tinyurl-cli",
+  "version": "0.3.1",
+  "description": "Shorten URLs from your terminal",
+  "bin": {
+    "tinyurl": "src/index.js"
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}

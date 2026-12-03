@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="556" viewBox="0 0 920 556" role="img" aria-label="Demo: /magnet audits acme/tinyurl-cli at 6 out of 100, asks the maintainer two questions, adds docs, labels, bots, issues and a README section, and re-audits at 100 out of 100.">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:16px;white-space:pre}
+.fg{fill:#e6edf3}.dim{fill:#8b949e}.acc{fill:#d2a8ff}.red{fill:#f85149}.grn{fill:#3fb950}.grnb{fill:#3fb950;font-weight:700}.b{fill:#e6edf3;font-weight:700}
+@media (prefers-reduced-motion:reduce){text{animation:none!important;opacity:1!important}}
+@keyframes k0{0%,1.67%{opacity:0}3.06%,94%{opacity:1}100%{opacity:0}}.l0{animation:k0 18s linear infinite}
+@keyframes k1{0%,6.67%{opacity:0}8.06%,94%{opacity:1}100%{opacity:0}}.l1{animation:k1 18s linear infinite}
+@keyframes k2{0%,13.33%{opacity:0}14.72%,94%{opacity:1}100%{opacity:0}}.l2{animation:k2 18s linear infinite}
+@keyframes k3{0%,16.67%{opacity:0}18.06%,94%{opacity:1}100%{opacity:0}}.l3{animation:k3 18s linear infinite}
+@keyframes k4{0%,18.33%{opacity:0}19.72%,94%{opacity:1}100%{opacity:0}}.l4{animation:k4 18s linear infinite}
+@keyframes k5{0%,20.00%{opacity:0}21.39%,94%{opacity:1}100%{opacity:0}}.l5{animation:k5 18s linear infinite}
+@keyframes k6{0%,21.67%{opacity:0}23.06%,94%{opacity:1}100%{opacity:0}}.l6{animation:k6 18s linear infinite}
+@keyframes k7{0%,27.78%{opacity:0}29.17%,94%{opacity:1}100%{opacity:0}}.l7{animation:k7 18s linear infinite}
+@keyframes k8{0%,34.44%{opacity:0}35.83%,94%{opacity:1}100%{opacity:0}}.l8{animation:k8 18s linear infinite}
+@keyframes k9{0%,41.11%{opacity:0}42.50%,94%{opacity:1}100%{opacity:0}}.l9{animation:k9 18s linear infinite}
+@keyframes k10{0%,45.00%{opacity:0}46.39%,94%{opacity:1}100%{opacity:0}}.l10{animation:k10 18s linear infinite}
+@keyframes k11{0%,48.89%{opacity:0}50.28%,94%{opacity:1}100%{opacity:0}}.l11{animation:k11 18s linear infinite}
+@keyframes k12{0%,52.78%{opacity:0}54.17%,94%{opacity:1}100%{opacity:0}}.l12{animation:k12 18s linear infinite}
+@keyframes k13{0%,56.67%{opacity:0}58.06%,94%{opacity:1}100%{opacity:0}}.l13{animation:k13 18s linear infinite}
+@keyframes k14{0%,60.56%{opacity:0}61.94%,94%{opacity:1}100%{opacity:0}}.l14{animation:k14 18s linear infinite}
+@keyframes k15{0%,67.78%{opacity:0}69.17%,94%{opacity:1}100%{opacity:0}}.l15{animation:k15 18s linear infinite}
+</style>
+<rect width="920" height="556" rx="12" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="919" height="555" rx="12" fill="none" stroke="#30363d"/>
+<circle cx="26" cy="24" r="6" fill="#ff5f57"/><circle cx="46" cy="24" r="6" fill="#febc2e"/><circle cx="66" cy="24" r="6" fill="#28c840"/>
+<text x="460" y="29" text-anchor="middle" class="dim" style="font-size:13px">contributor-magnet</text>
+<text x="28" y="78" class="l0"><tspan class="dim">$ </tspan><tspan class="fg">claude</tspan></text>
+<text x="28" y="106" class="l1"><tspan class="acc">&gt; </tspan><tspan class="fg">/magnet</tspan></text>
+<text x="28" y="134" class="l2"><tspan class="red">● </tspan><tspan class="b">Audit    </tspan><tspan class="fg">acme/tinyurl-cli  </tspan><tspan class="red">6/100 · Quiet</tspan></text>
+<text x="28" y="162" class="l3"><tspan class="dim">  +5  CONTRIBUTING guide with setup steps</tspan></text>
+<text x="28" y="190" class="l4"><tspan class="dim">  +4  Issue forms</tspan></text>
+<text x="28" y="218" class="l5"><tspan class="dim">  +4  Copy-paste setup commands</tspan></text>
+<text x="28" y="246" class="l6"><tspan class="dim">  +3  Open source license</tspan></text>
+<text x="28" y="274" class="l7"><tspan class="acc">? </tspan><tspan class="fg">How many PRs a week can you review? Is AI-assisted code OK?</tspan></text>
+<text x="28" y="302" class="l8"><tspan class="acc">&gt; </tspan><tspan class="fg">about 10 a week, AI is fine if they can explain it</tspan></text>
+<text x="28" y="330" class="l9"><tspan class="grn">✓ </tspan><tspan class="b">Setup    </tspan><tspan class="fg">CONTRIBUTING, issue forms, PR template, CoC, SECURITY</tspan></text>
+<text x="28" y="358" class="l10"><tspan class="grn">✓ </tspan><tspan class="b">Labels   </tspan><tspan class="fg">30 labels: </tspan><tspan class="acc">good first issue</tspan><tspan class="fg">, help wanted, 3 difficulty levels</tspan></text>
+<text x="28" y="386" class="l11"><tspan class="grn">✓ </tspan><tspan class="b">Bots     </tspan><tspan class="fg">/assign claims · idle unassign · welcome · thanks · stale</tspan></text>
+<text x="28" y="414" class="l12"><tspan class="grn">✓ </tspan><tspan class="b">Issues   </tspan><tspan class="fg">12 good first issues from your code </tspan><tspan class="dim">(dry run first)</tspan></text>
+<text x="28" y="442" class="l13"><tspan class="grn">✓ </tspan><tspan class="b">README   </tspan><tspan class="fg">first PR in 15 minutes, contributors wall</tspan></text>
+<text x="28" y="470" class="l14"><tspan class="grn">✓ </tspan><tspan class="b">Programs </tspan><tspan class="fg">3 programs taking projects now that fit 10 PRs a week</tspan></text>
+<text x="28" y="498" class="l15"><tspan class="grn">● </tspan><tspan class="b">Re-audit </tspan><tspan class="fg">acme/tinyurl-cli  </tspan><tspan class="grnb">100/100 · Magnet</tspan></text>
+</svg>

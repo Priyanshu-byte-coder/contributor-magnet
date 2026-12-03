@@ -1,0 +1,37 @@
+[
+  { "name": "good first issue", "color": "7057ff", "description": "Small and well scoped: a great first contribution" },
+  { "name": "help wanted", "color": "008672", "description": "Bigger, well-defined work that maintainers would love help with" },
+  { "name": "first-timers-only", "color": "fef2c0", "description": "Saved for someone making their very first contribution here" },
+
+  { "name": "level: beginner", "color": "c2e0c6", "description": "Docs, copy, small UI or config fixes" },
+  { "name": "level: intermediate", "color": "fbca04", "description": "Bug fixes, tests, small features" },
+  { "name": "level: advanced", "color": "d93f0b", "description": "Larger features, refactors, architecture" },
+
+  { "name": "type: bug", "color": "d73a4a", "description": "Something isn't working" },
+  { "name": "type: feature", "color": "a2eeef", "description": "New functionality" },
+  { "name": "type: docs", "color": "0075ca", "description": "Documentation" },
+  { "name": "type: tests", "color": "bfd4f2", "description": "Tests and test tooling" },
+  { "name": "type: refactor", "color": "d4c5f9", "description": "Code change with no behaviour change" },
+  { "name": "type: performance", "color": "f9d0c4", "description": "Faster or lighter" },
+  { "name": "type: ci", "color": "ededed", "description": "Build, CI and workflows" },
+  { "name": "type: chore", "color": "ededed", "description": "Dependencies and housekeeping" },
+  { "name": "type: ui", "color": "e99695", "description": "Visual or interaction change" },
+
+  { "name": "size: XS", "color": "ededed", "description": "Under 10 lines changed" },
+  { "name": "size: S", "color": "ededed", "description": "10–49 lines changed" },
+  { "name": "size: M", "color": "ededed", "description": "50–249 lines changed" },
+  { "name": "size: L", "color": "ededed", "description": "250–999 lines changed" },
+  { "name": "size: XL", "color": "ededed", "description": "1000+ lines changed: consider splitting" },
+
+  { "name": "needs triage", "color": "fbca04", "description": "Waiting for a maintainer to look" },
+  { "name": "waiting on author", "color": "c5def5", "description": "Changes requested; the stale bot only closes PRs with this label" },
+  { "name": "blocked", "color": "b60205", "description": "Can't move until something else lands" },
+  { "name": "maintainer only", "color": "5319e7", "description": "Needs maintainer context; not open for claiming" },
+
+  { "name": "first-time contributor", "color": "c2e0c6", "description": "Author's first PR here: extra kindness in review" },
+  { "name": "possible duplicate", "color": "cfd3d7", "description": "May duplicate another issue" },
+  { "name": "stale", "color": "ededed", "description": "No activity for a while" },
+  { "name": "pinned", "color": "0e8a16", "description": "Never goes stale" },
+  { "name": "security", "color": "b60205", "description": "Security related" },
+  { "name": "shoutout", "color": "ff9f1c", "description": "Monthly contributor shoutout draft" }
+]

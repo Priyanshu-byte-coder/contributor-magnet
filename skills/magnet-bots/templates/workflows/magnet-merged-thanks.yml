@@ -1,0 +1,63 @@
+# contributor-magnet: thank people when their PR is merged and point them at the next one.
+#
+# The moment of merge is when a contributor is happiest with your project. Use it to
+# celebrate a first merge, suggest the next issue, and (once) ask for a star.
+# Asking after merge works far better than a "star the repo before your PR counts"
+# gate, which pushes people away.
+
+name: Thank merged contributors
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  thanks:
+    if: ${{ github.event.pull_request.merged == true && github.event.pull_request.user.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          STAR_ASK: "true"
+          SKIP_TEAM: "true" # don't thank maintainers for their own PRs
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            if (process.env.SKIP_TEAM === 'true' && ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association)) return;
+
+            const { data: merged } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${owner}/${repo} is:pr is:merged author:${author}`, per_page: 1,
+            });
+            const count = merged.total_count;
+            const first = count <= 1;
+
+            // Ask for a star only on the first merge, and only if they haven't starred yet.
+            let starred = false;
+            try {
+              await github.request('GET /users/{username}/starred/{owner}/{repo}', { username: author, owner, repo });
+              starred = true;
+            } catch {}
+
+            const gfi = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee`;
+            const hw = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+no%3Aassignee`;
+            const lines = first
+              ? [
+                  `🎉 Merged! Congratulations on your first contribution to ${repo}, @${author}.`,
+                  '',
+                  'Your avatar will appear on the contributors list shortly. Ready for the next one? Try a [help wanted](' + hw + ') issue, or another [good first issue](' + gfi + ') if you want something small.',
+                ]
+              : [
+                  `Merged, thanks @${author}! That's ${count} merged PRs here.`,
+                  '',
+                  `Looking for something bigger next? [help wanted](${hw}) issues are where the interesting work is.`,
+                ];
+            if (process.env.STAR_ASK === 'true' && first && !starred) {
+              lines.push('', `If you enjoyed working on ${repo}, a ⭐ on the repo helps other developers find it.`);
+            }
+            await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body: lines.join('\n') });

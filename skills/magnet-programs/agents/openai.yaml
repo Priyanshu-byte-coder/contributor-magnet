@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Programs"
+  short_description: "Pick and prepare open source programs"
+  default_prompt: "Use $magnet-programs to find programs this project can join."

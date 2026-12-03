@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet README"
+  short_description: "Write the contributor half of the README"
+  default_prompt: "Use $magnet-readme to make the README attract contributors."

@@ -1,0 +1,12 @@
+{
+  "name": "contributor-magnet",
+  "description": "Make any open source repo contributor-friendly: audit, docs, bots, good first issues, programs, review and retention",
+  "owner": { "name": "Priyanshu Doshi", "url": "https://github.com/Priyanshu-byte-coder" },
+  "plugins": [
+    {
+      "name": "contributor-magnet",
+      "source": "./",
+      "description": "Ten agent skills that make an open source repo contributor-friendly: audit, setup, bots, issues, README, programs, review, retention, launch"
+    }
+  ]
+}

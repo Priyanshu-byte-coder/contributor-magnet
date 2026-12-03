@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Bots"
+  short_description: "Install contributor bots as GitHub Actions"
+  default_prompt: "Use $magnet-bots to automate claiming, welcomes and labels."

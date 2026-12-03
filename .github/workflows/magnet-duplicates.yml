@@ -1,0 +1,62 @@
+# contributor-magnet: point new issues at likely duplicates.
+#
+# During a program, the same idea gets filed five times in a day. This compares the new
+# title with open issues and recently closed ones and comments with the closest matches.
+# It never closes anything: title matching has false positives, and closing a real report
+# by mistake costs more than a duplicate does.
+
+name: Duplicate check
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  duplicates:
+    if: ${{ github.event.issue.user.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          THRESHOLD: "0.6" # 0..1 word overlap needed to flag
+          LABEL: "possible duplicate" # set to "" to skip labelling
+          CLOSED_DAYS: "90" # also compare against issues closed this recently
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const STOP = new Set('a an and are as at be bug but by can do does feature fix for from has have how i if in into is it its make not of on or should the to use when with add update support new issue error page'.split(' '));
+            const words = (t) => new Set(
+              (t || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+                .map((w) => w.replace(/(ing|ed|es|s)$/, ''))
+                .filter((w) => w.length > 2 && !STOP.has(w)),
+            );
+            const mine = words(issue.title);
+            if (mine.size < 2) return;
+            // Dice coefficient on title words: 1 = same words, 0 = nothing shared.
+            const sim = (a, b) => (2 * [...a].filter((w) => b.has(w)).length) / (a.size + b.size || 1);
+
+            const since = new Date(Date.now() - Number(process.env.CLOSED_DAYS) * 864e5).toISOString();
+            const [open, closed] = await Promise.all([
+              github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', per_page: 100 }),
+              github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'closed', since, per_page: 100 }),
+            ]);
+            const matches = [...open, ...closed]
+              .filter((i) => !i.pull_request && i.number !== issue.number)
+              .map((i) => ({ i, score: sim(mine, words(i.title)) }))
+              .filter((m) => m.score >= Number(process.env.THRESHOLD))
+              .sort((a, b) => b.score - a.score)
+              .slice(0, 3);
+            if (!matches.length) return;
+
+            const list = matches.map(({ i }) => `- #${i.number} ${i.title}${i.state === 'closed' ? ' (closed)' : ''}`).join('\n');
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue.number,
+              body: `This looks similar to:\n\n${list}\n\nIf it's the same thing, please add your details there and close this one. If it's different, say how and a maintainer will take it from here.`,
+            });
+            if (process.env.LABEL) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: [process.env.LABEL] }).catch(() => {});
+            }

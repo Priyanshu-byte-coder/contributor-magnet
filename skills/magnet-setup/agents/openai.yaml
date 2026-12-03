@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Setup"
+  short_description: "Add CONTRIBUTING, templates, labels and policies"
+  default_prompt: "Use $magnet-setup to add contributor docs and templates."

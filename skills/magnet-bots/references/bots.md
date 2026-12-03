@@ -1,0 +1,82 @@
+# The bots in detail
+
+Every bot is a single YAML file using `actions/github-script`. Config lives in the step's `env:` block. They need only the default `GITHUB_TOKEN`; each file declares the narrowest `permissions:` it needs.
+
+## Security model
+
+- **`pull_request_target`** (welcome, merged-thanks, pr-labels, pr-hygiene, program) runs the workflow from the default branch with a write token, even for fork PRs. That's what lets it comment and label. It's safe because these workflows never check out or run PR code. Never add `actions/checkout` to them.
+- **No `${{ }}` inside scripts.** Issue titles, comment bodies and branch names are attacker-controlled. They're read through `context.payload` as data, never pasted into the script source. The repo's tests enforce this.
+- **Maintainer-only decisions** (issue level, program points) are trusted only when `author_association` is OWNER, MEMBER or COLLABORATOR.
+
+## claim
+
+**Lesson:** claim bots that match exact phrases ("assign me") miss most real requests ("I'd love to work on this feature", "can this be assigned to me?"), so contributors wait and maintainers assign by hand. The patterns are now broad, and quoted lines are ignored so a reply quoting "/assign" doesn't trigger it.
+
+**Lesson:** without a cap, single contributors grab dozens of issues during a program and open PRs for none of them. The cap (default 5) and `/unassign` fixed it. Maintainers are exempt.
+
+- Reads the live issue, not the webhook snapshot, and runs one job per issue at a time (`concurrency`), so two quick claims can't both win.
+- `BLOCK_LABELS`: issues that aren't open for claiming (`maintainer only`, `blocked`, `needs triage`).
+- `ONLY_LABELS`: optionally allow claims only on `good first issue` / `help wanted`.
+- `first-timers-only`: only people with no merged PR in the repo can claim.
+- `ASSIGNED_LABEL`: optional status label. The other bots don't depend on it.
+
+## unassign-idle
+
+**Lesson:** unassign bots that find issues through a `status:assigned` label never see issues assigned by hand without the label, and those can sit idle for months. This version reads assignment events directly.
+
+- Clock starts at the latest `assigned` event for that person; their own comments after it reset the clock.
+- A linked open or merged PR by the assignee (timeline cross-reference) means "leave them alone".
+- Collaborators with write access are never unassigned.
+- `DRY_RUN: "true"` logs what would happen. Use it for the first run on a repo with an old backlog, and post a short note before a mass release ("we're freeing issues idle for 30+ days").
+
+## welcome
+
+First issue and first PR are detected per kind (first PR after earlier issues still gets the PR welcome). The PR message mentions that first-time contributors' CI runs may wait for approval, because GitHub holds Actions for new contributors and the "waiting" state confuses people.
+
+Keep `REVIEW_TIME` honest. A promise of 48 hours that becomes two weeks is worse than no promise.
+
+## merged-thanks
+
+**Lesson:** "star the repo before your PR counts" checks add friction and confuse contributors whose PRs go red for a reason unrelated to their code. Asking once, after a merge, when the person is happiest with the project, works without the resentment. The bot skips the ask if they've already starred.
+
+## stale
+
+Issues: 60 days to stale, 14 to close, exempting `good first issue`, `help wanted`, `first-timers-only`, `pinned`, `security` and assigned issues.
+
+PRs: `only-pr-labels: waiting on author`. A PR waiting on a maintainer's review is never auto-closed. Apply `waiting on author` when you request changes (the review skill does).
+
+## duplicates
+
+Compares title words (stemmed, stopwords removed, Dice coefficient ≥ 0.6) against open issues and issues closed in the last 90 days. It comments and labels `possible duplicate`, and never closes. Auto-closing on title similarity produces false positives, and closing a real report by mistake costs more than a duplicate.
+
+## pr-labels
+
+- `type:` from conventional-commit prefixes in the title (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `ci`, `chore`, `style`/`ui`), plus `type: docs` when only docs changed.
+- `area:` from the `AREAS` JSON of label → comma-separated globs (`**` crosses folders, `*` doesn't).
+- `size:` XS/S/M/L/XL by lines changed, kept to one label as the PR grows.
+- `first-time contributor` from GitHub's author association.
+
+## pr-hygiene
+
+Two comments at most per PR, each once: "please link the issue" and "that issue is assigned to someone else". The second prevents duplicate-PR clusters: several people solving the same issue, one of them assigned, the others hurt when their PR is closed.
+
+## issue-level
+
+The Task form has a required Difficulty dropdown. When a maintainer opens a task, this adds `level: <x>`, and beginner tasks also get `good first issue`. That's what makes issue writing fast enough to keep the backlog full.
+
+## shoutout
+
+Opens an issue on the 1st with last month's merged outside contributors, first-timers marked 🌱, and a draft post. The maintainer edits and posts it. Public praise by name is the cheapest retention tool there is. See `magnet-retain`.
+
+Uses the search API (30 requests/minute) with pauses, so a month with 50 contributors takes about two minutes.
+
+## program
+
+One file per program. It:
+- mirrors your difficulty labels to the program's level labels on issues, so contributors see what each issue is worth;
+- treats a PR as a program PR only if the author ticked the program checkbox in the PR template, or a maintainer added the program label (not every contributor is in the program, and labelling everyone's PRs confuses the ones who aren't);
+- copies the level from the linked issue, posts one comment on how points work, and sets a commit status that stays red until there's exactly one level label;
+- adds labels one at a time with a gap (`LABEL_GAP_MS`), because program webhook servers have dropped events that arrived together;
+- switches itself off after `END`.
+
+When the program ends, delete the file and the program labels, and remove the checkbox from the PR template. Dead program automation confuses the next wave.

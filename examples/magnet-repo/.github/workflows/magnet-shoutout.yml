@@ -1,0 +1,96 @@
+# contributor-magnet: monthly contributor shoutout, drafted for you.
+#
+# On the 1st of each month this opens an issue with last month's merged contributors,
+# first-timers called out, and a ready-to-post text for LinkedIn or X. You review and post it.
+# Public praise by name is the cheapest retention tool there is.
+
+name: Monthly shoutout
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  shoutout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          SKIP_TEAM: "true" # leave maintainers off the list
+          LABEL: "shoutout"
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const now = new Date();
+            const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+            const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+            const day = (d) => d.toISOString().slice(0, 10);
+            const month = start.toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+            const prs = [];
+            for (let page = 1; page <= 10; page++) {
+              const { data } = await github.rest.search.issuesAndPullRequests({
+                q: `repo:${owner}/${repo} is:pr is:merged merged:${day(start)}..${day(new Date(end - 1))}`, per_page: 100, page,
+              });
+              prs.push(...data.items);
+              if (data.items.length < 100) break;
+              await sleep(2500);
+            }
+            const team = new Set();
+            if (process.env.SKIP_TEAM === 'true') {
+              const collaborators = await github.paginate(github.rest.repos.listCollaborators, { owner, repo, per_page: 100 }).catch(() => []);
+              for (const c of collaborators) if (c.permissions?.push) team.add(c.login);
+            }
+            const people = new Map();
+            for (const p of prs) {
+              const login = p.user.login;
+              if (p.user.type === 'Bot' || login.endsWith('[bot]') || team.has(login)) continue;
+              if (!people.has(login)) people.set(login, []);
+              people.get(login).push(p);
+            }
+            if (!people.size) return core.info(`No outside merged PRs in ${month}.`);
+
+            // First-timers: no merged PR here before this month. Search API allows ~30 calls/min.
+            const firstTimers = new Set();
+            for (const login of people.keys()) {
+              const { data } = await github.rest.search.issuesAndPullRequests({
+                q: `repo:${owner}/${repo} is:pr is:merged author:${login} merged:<${day(start)}`, per_page: 1,
+              });
+              if (data.total_count === 0) firstTimers.add(login);
+              await sleep(2200);
+            }
+
+            const ranked = [...people.entries()].sort((a, b) => b[1].length - a[1].length);
+            const rows = ranked.map(([login, list]) =>
+              `| @${login}${firstTimers.has(login) ? ' 🌱' : ''} | ${list.length} | ${list.slice(0, 3).map((p) => `#${p.number}`).join(', ')} |`);
+            const top = ranked.slice(0, 5).map(([login]) => `@${login}`).join(', ');
+            const post = [
+              `${month} on ${repo}: ${prs.length} pull requests merged from ${people.size} contributors${firstTimers.size ? `, ${firstTimers.size} of them making their first contribution` : ''}.`,
+              '',
+              `Thank you ${top}${ranked.length > 5 ? ` and ${ranked.length - 5} more` : ''}. Every one of these shipped to real users.`,
+              '',
+              `Want to be on next month's list? Good first issues: https://github.com/${owner}/${repo}/contribute`,
+            ].join('\n');
+
+            const body = [
+              `Merged PRs from outside contributors in ${month}. 🌱 = first contribution to the project.`,
+              '',
+              '| Contributor | Merged PRs | Examples |',
+              '|---|---|---|',
+              ...rows,
+              '',
+              '### Ready to post (edit freely, swap @handles for LinkedIn/X handles)',
+              '',
+              '```text',
+              post,
+              '```',
+              '',
+              'Close this issue once posted.',
+            ].join('\n');
+            await github.rest.issues.create({ owner, repo, title: `Contributor shoutout: ${month}`, body, labels: process.env.LABEL ? [process.env.LABEL] : [] });

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Issues"
+  short_description: "Turn the codebase into good first issues"
+  default_prompt: "Use $magnet-issues to write good first issues for this repo."

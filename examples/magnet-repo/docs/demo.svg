@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" viewBox="0 0 560 120" role="img" aria-label="Terminal: npx tinyurl-cli https://example.com prints https://tinyurl.com/abc123">
+  <rect width="560" height="120" rx="10" fill="#0d1117"/>
+  <circle cx="22" cy="20" r="6" fill="#f85149"/><circle cx="42" cy="20" r="6" fill="#d29922"/><circle cx="62" cy="20" r="6" fill="#3fb950"/>
+  <text x="20" y="62" font-family="ui-monospace, Consolas, monospace" font-size="16" fill="#c9d1d9">$ npx tinyurl-cli https://example.com</text>
+  <text x="20" y="92" font-family="ui-monospace, Consolas, monospace" font-size="16" fill="#3fb950">https://tinyurl.com/abc123</text>
+</svg>

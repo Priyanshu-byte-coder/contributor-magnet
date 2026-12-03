@@ -1,0 +1,5 @@
+node_modules/
+magnet-report/
+leads.json
+.DS_Store
+launch-kit/

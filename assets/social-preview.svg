@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="contributor-magnet: turn a quiet repo into one people contribute to. Contributor-Readiness score from 6 to 100.">
+  <style>
+    text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <rect width="1280" height="640" fill="#0d1117"/>
+  <rect x="0" y="0" width="1280" height="8" fill="#3fb950"/>
+
+  <text x="80" y="140" fill="#8b949e" font-size="30" class="mono">contributor-magnet</text>
+  <text x="80" y="232" fill="#e6edf3" font-size="68" font-weight="700">Turn a quiet repo into</text>
+  <text x="80" y="318" fill="#e6edf3" font-size="68" font-weight="700">one people contribute to.</text>
+  <text x="80" y="390" fill="#8b949e" font-size="28">Ten agent skills: audit, docs, bots, good first issues,</text>
+  <text x="80" y="430" fill="#8b949e" font-size="28">50+ open source programs, PR review at scale.</text>
+
+  <g transform="translate(80 500)">
+    <rect width="168" height="72" rx="36" fill="#21262d" stroke="#f85149" stroke-width="3"/>
+    <text x="84" y="48" text-anchor="middle" fill="#f85149" font-size="34" font-weight="700" class="mono">6</text>
+    <text x="214" y="48" text-anchor="middle" fill="#8b949e" font-size="40">→</text>
+    <rect x="260" width="168" height="72" rx="36" fill="#21262d" stroke="#3fb950" stroke-width="3"/>
+    <text x="344" y="48" text-anchor="middle" fill="#3fb950" font-size="34" font-weight="700" class="mono">100</text>
+    <text x="460" y="47" fill="#8b949e" font-size="26">Contributor-Readiness score after one /magnet run</text>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Launch"
+  short_description: "Get the repo found by contributors"
+  default_prompt: "Use $magnet-launch to plan how this repo gets discovered."

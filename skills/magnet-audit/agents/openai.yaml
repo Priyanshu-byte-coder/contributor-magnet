@@ -1,0 +1,4 @@
+interface:
+  display_name: "Magnet Audit"
+  short_description: "Score a repo's contributor readiness out of 100"
+  default_prompt: "Use $magnet-audit to score this repo for contributors."

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm test
+
+  # The scripts promise Node 18+. The test runner needs 22 (test globs), so 18 gets a smoke run.
+  scripts:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 22]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Audit the examples
+        run: |
+          node skills/magnet-audit/scripts/audit.mjs examples/quiet-repo --offline --out /tmp/before
+          node skills/magnet-audit/scripts/audit.mjs examples/magnet-repo --offline --out /tmp/after
+      - name: Every script answers --help
+        run: |
+          for s in skills/*/scripts/{audit,scan,file-issues,pr-queue,scaffold,install,labels,merge-chain}.mjs; do
+            [ -f "$s" ] || continue
+            node "$s" --help > /dev/null
+          done
+      - name: Scaffold and install into a scratch repo
+        run: |
+          cp -r examples/quiet-repo /tmp/scratch
+          node skills/magnet-setup/scripts/scaffold.mjs --target /tmp/scratch
+          node skills/magnet-bots/scripts/install.mjs --target /tmp/scratch --all
+          node skills/magnet-audit/scripts/audit.mjs /tmp/scratch --offline --out /tmp/scratch-report

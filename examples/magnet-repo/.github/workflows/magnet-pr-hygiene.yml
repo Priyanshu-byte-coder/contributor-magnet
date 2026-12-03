@@ -1,0 +1,60 @@
+# contributor-magnet: catch the two most common first-PR mistakes, kindly and once.
+#
+# 1. The PR doesn't link an issue ("Closes #123"), so nobody knows what it solves.
+# 2. The linked issue is assigned to someone else, which turns into duplicate work and hurt feelings.
+#
+# It comments once per problem (hidden marker) and never blocks the PR.
+
+name: PR hygiene
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  hygiene:
+    if: ${{ github.event.pull_request.user.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          REQUIRE_ISSUE: "true" # ask outside PRs to link an issue
+          SKIP_LABELS: "type: docs,size: XS" # tiny fixes don't need an issue
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association)) return;
+
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
+            const said = (marker) => comments.some((c) => (c.body || '').includes(marker));
+            const say = (marker, text) => github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body: `${marker}\n${text}` });
+
+            const linked = [...(pr.body || '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)/gi)].map((m) => Number(m[1]));
+            const skip = (process.env.SKIP_LABELS || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const labels = pr.labels.map((l) => l.name);
+
+            if (!linked.length) {
+              if (process.env.REQUIRE_ISSUE === 'true' && !labels.some((l) => skip.includes(l)) && !said('<!-- magnet:no-issue -->')) {
+                await say('<!-- magnet:no-issue -->', `Thanks for the PR, @${author}! Could you add the issue it solves to the description, like \`Closes #123\`? That links them and closes the issue on merge. If there's no issue yet, open one first so we can agree on the approach.`);
+              }
+              return;
+            }
+
+            for (const number of [...new Set(linked)].slice(0, 3)) {
+              let issue;
+              try {
+                ({ data: issue } = await github.rest.issues.get({ owner, repo, issue_number: number }));
+              } catch { continue; }
+              if (issue.pull_request) continue;
+              const assignees = (issue.assignees || []).map((a) => a.login);
+              const marker = `<!-- magnet:assigned-elsewhere ${number} -->`;
+              if (assignees.length && !assignees.includes(author) && !said(marker)) {
+                await say(marker, `Heads up @${author}: #${number} is assigned to @${assignees.join(', @')}. Please check with them on the issue before going further, so nobody's work is wasted. Next time, comment \`/assign\` on a free issue before starting.`);
+              }
+            }

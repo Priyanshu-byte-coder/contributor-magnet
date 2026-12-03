@@ -1,0 +1,11 @@
+{
+  "name": "{{PROJECT}}",
+  "image": "mcr.microsoft.com/devcontainers/{{IMAGE}}",
+  "postCreateCommand": "{{INSTALL_COMMAND}}",
+  "forwardPorts": [{{PORT}}],
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["CONTRIBUTING.md"]
+    }
+  }
+}

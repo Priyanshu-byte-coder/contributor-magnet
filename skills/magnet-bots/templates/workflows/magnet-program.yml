@@ -1,0 +1,139 @@
+# contributor-magnet: track PRs for a contribution program (GSSoC, SWoC, WOCS, SSoC, KWoC, ...).
+#
+# Programs award points per merged PR from labels set before the merge: a program label
+# plus exactly one level label. This workflow:
+#   - Issues: mirrors your difficulty label (level: beginner/intermediate/advanced) to the
+#     program's level label, so contributors see what an issue is worth.
+#   - PRs: only PRs whose author ticks the program box in the PR template (or that a
+#     maintainer labels) are treated as program PRs. Everyone else is left alone, since
+#     not every contributor is in the program.
+#   - Copies the level from the linked issue, posts one comment on how points work, and
+#     sets a commit status that stays red until the labels are right. Don't make that
+#     status a required check; it's a reminder for maintainers.
+#
+# Copy this file once per program (magnet-program-gssoc.yml, magnet-program-swoc.yml, ...)
+# and edit the env block.
+#
+# pull_request_target runs this file from the default branch and never checks out PR code.
+
+name: Program labels
+
+on:
+  issues:
+    types: [opened, labeled]
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, ready_for_review, labeled, unlabeled]
+
+permissions:
+  issues: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: magnet-program-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  program:
+    # Outside contributors who aren't in the program never trigger this on PRs.
+    if: >-
+      github.event_name == 'issues' ||
+      contains(github.event.pull_request.labels.*.name, 'PROGRAM_LABEL_HERE') ||
+      contains(github.event.pull_request.body, '[x] I am taking part in') ||
+      contains(github.event.pull_request.body, '[X] I am taking part in')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          PROGRAM: "Social Winter of Code 2027" # shown in comments
+          PROGRAM_LABEL: "PROGRAM_LABEL_HERE" # e.g. swoc, gssoc, wocs (also replace it in the `if:` above)
+          PROGRAM_URL: "https://example.org" # where contributors register
+          CHECKBOX: "I am taking part in Social Winter of Code" # PR-template checkbox text; a ticked line containing it opts the PR in
+          END: "2027-03-31T23:59:59Z" # after this the workflow does nothing
+          LEVELS: "level 1,level 2,level 3" # the program's level labels, lowest first
+          POINTS: "" # optional, e.g. "2,5,11" to tell contributors what each level is worth
+          # your difficulty labels -> program level
+          LEVEL_MAP: |
+            { "level: beginner": "level 1", "level: intermediate": "level 2", "level: advanced": "level 3" }
+          LABEL_GAP_MS: "2000" # some program webhooks drop events that arrive at the same moment
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const env = process.env;
+            if (Date.now() > Date.parse(env.END)) return core.info(`${env.PROGRAM} has ended.`);
+            const LEVELS = env.LEVELS.split(',').map((s) => s.trim());
+            const POINTS = (env.POINTS || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const MAP = JSON.parse(env.LEVEL_MAP || '{}');
+            const TEAM = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+            const names = (ls) => ls.map((l) => (typeof l === 'string' ? l : l.name));
+            const levelsOf = (ls) => {
+              const set = names(ls);
+              const direct = LEVELS.filter((l) => set.includes(l));
+              return direct.length ? direct : [...new Set(set.map((n) => MAP[n]).filter(Boolean))];
+            };
+            const highest = (ls) => ls.sort((a, b) => LEVELS.indexOf(a) - LEVELS.indexOf(b)).at(-1);
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+            // ---- issues: show the program level next to your difficulty label ----
+            if (context.eventName === 'issues') {
+              const issue = context.payload.issue;
+              const current = names(issue.labels);
+              if (LEVELS.some((l) => current.includes(l))) return;
+              const level = highest(current.map((n) => MAP[n]).filter(Boolean));
+              if (level) await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: [level] });
+              return;
+            }
+
+            // ---- pull requests ----
+            const pr = context.payload.pull_request;
+            if (pr.user.type === 'Bot' || TEAM.includes(pr.author_association)) return;
+            const body = pr.body || '';
+            const ticked = body.split('\n').some((l) => /^\s*[-*]\s*\[[xX]\]/.test(l) && l.toLowerCase().includes(env.CHECKBOX.toLowerCase()));
+            let labels = names(pr.labels);
+            if (!ticked && !labels.includes(env.PROGRAM_LABEL)) return;
+
+            const changed = ['opened', 'reopened', 'edited', 'synchronize', 'ready_for_review'].includes(context.payload.action);
+            const add = [];
+            if (changed && !labels.includes(env.PROGRAM_LABEL)) add.push(env.PROGRAM_LABEL);
+            if (changed && !LEVELS.some((l) => labels.includes(l))) {
+              const linked = [...body.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)/gi)].map((m) => Number(m[1]));
+              const found = [];
+              for (const n of [...new Set(linked)].slice(0, 5)) {
+                try {
+                  const { data } = await github.rest.issues.get({ owner, repo, issue_number: n });
+                  if (!data.pull_request) found.push(...levelsOf(data.labels));
+                } catch {}
+              }
+              const level = found.length ? highest(found) : null;
+              if (level) add.push(level);
+            }
+            for (const [i, label] of add.entries()) {
+              if (i) await sleep(Number(env.LABEL_GAP_MS || 0));
+              await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: [label] });
+            }
+            labels = [...labels, ...add];
+
+            const MARKER = `<!-- magnet:program ${env.PROGRAM_LABEL} -->`;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
+            if (!comments.some((c) => (c.body || '').includes(MARKER))) {
+              const worth = POINTS.length === LEVELS.length ? ` (${LEVELS.map((l, i) => `${l} = ${POINTS[i]} pts`).join(', ')})` : '';
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: pr.number,
+                body: [
+                  MARKER,
+                  `Thanks @${pr.user.login}! This PR is tracked for **${env.PROGRAM}**.`,
+                  '',
+                  `- Points only count if you're registered at ${env.PROGRAM_URL} with this GitHub account.`,
+                  `- A maintainer confirms the level label${worth} before merging. Only merged PRs count.`,
+                  '- Keep the PR linked to its issue (`Closes #123`).',
+                ].join('\n'),
+              });
+            }
+
+            const levels = LEVELS.filter((l) => labels.includes(l));
+            const status = (state, description) => github.rest.repos.createCommitStatus({
+              owner, repo, sha: pr.head.sha, context: `program: ${env.PROGRAM_LABEL}`, state, description: description.slice(0, 140),
+            });
+            if (labels.includes(env.PROGRAM_LABEL) && levels.length === 1) await status('success', `${env.PROGRAM_LABEL} + ${levels[0]}`);
+            else if (levels.length > 1) await status('failure', `Keep exactly one level label (has ${levels.join(', ')})`);
+            else await status('failure', `Maintainer: add ${env.PROGRAM_LABEL} and one of ${LEVELS.join(' / ')} before merging`);

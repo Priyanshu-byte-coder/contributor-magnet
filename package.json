@@ -1,0 +1,13 @@
+{
+  "name": "contributor-magnet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent skills that make open source repos contributor-friendly",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "audit": "node skills/magnet-audit/scripts/audit.mjs"
+  },
+  "license": "MIT"
+}
