@@ -51,7 +51,12 @@ export function renderCard({ name, report, date = new Date().toISOString().slice
   <text x="${cx}" y="${cy + 70}" class="out" text-anchor="middle">out of 100</text>
   <text x="${cx}" y="${cy + 210}" class="grade" text-anchor="middle" fill="${color}">${esc(grade.name)}</text>
   ${rows}
-  <text x="60" y="${H - 36}" class="foot">contributor-magnet · /magnet-audit · ${esc(date)}</text>
+  <g transform="translate(60 ${H - 64}) scale(0.28)">
+    <path d="M34 50 V78 a30 30 0 0 0 60 0 V50" fill="none" stroke="#3fb950" stroke-width="18" stroke-linecap="round"/>
+    <path d="M34 50 V58 M94 50 V58" stroke="#e6edf3" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="64" cy="54" r="9" fill="#e6edf3"/><circle cx="64" cy="28" r="6.5" fill="#e6edf3" opacity=".6"/><circle cx="64" cy="10" r="4.5" fill="#e6edf3" opacity=".3"/>
+  </g>
+  <text x="104" y="${H - 36}" class="foot">contributor-magnet · /magnet-audit · ${esc(date)}</text>
 </svg>
 `;
 }

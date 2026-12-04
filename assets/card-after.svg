@@ -47,5 +47,10 @@
     <text x="1080" y="486" class="value" text-anchor="end">5/5</text>
     <rect x="560" y="498" width="520" height="10" rx="5" fill="#21262d"/>
     <rect x="560" y="498" width="520" height="10" rx="5" fill="#3fb950"/>
-  <text x="60" y="594" class="foot">contributor-magnet · /magnet-audit · 2026-12-03</text>
+  <g transform="translate(60 566) scale(0.28)">
+    <path d="M34 50 V78 a30 30 0 0 0 60 0 V50" fill="none" stroke="#3fb950" stroke-width="18" stroke-linecap="round"/>
+    <path d="M34 50 V58 M94 50 V58" stroke="#e6edf3" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="64" cy="54" r="9" fill="#e6edf3"/><circle cx="64" cy="28" r="6.5" fill="#e6edf3" opacity=".6"/><circle cx="64" cy="10" r="4.5" fill="#e6edf3" opacity=".3"/>
+  </g>
+  <text x="104" y="594" class="foot">contributor-magnet · /magnet-audit · 2026-12-04</text>
 </svg>

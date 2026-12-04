@@ -5,6 +5,11 @@
   </style>
   <rect width="1280" height="640" fill="#0d1117"/>
   <rect x="0" y="0" width="1280" height="8" fill="#3fb950"/>
+  <g transform="translate(930 120) scale(2.5)" opacity="0.95">
+    <path d="M34 50 V78 a30 30 0 0 0 60 0 V50" fill="none" stroke="#3fb950" stroke-width="18" stroke-linecap="round"/>
+    <path d="M34 50 V58 M94 50 V58" stroke="#e6edf3" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="64" cy="54" r="9" fill="#e6edf3"/><circle cx="64" cy="28" r="6.5" fill="#e6edf3" opacity=".6"/><circle cx="64" cy="10" r="4.5" fill="#e6edf3" opacity=".3"/>
+  </g>
 
   <text x="80" y="140" fill="#8b949e" font-size="30" class="mono">contributor-magnet</text>
   <text x="80" y="232" fill="#e6edf3" font-size="68" font-weight="700">Turn a quiet repo into</text>

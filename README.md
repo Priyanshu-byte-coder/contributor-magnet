@@ -1,12 +1,23 @@
-# contributor-magnet
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/wordmark-dark.svg" />
+    <img src="assets/brand/wordmark-light.svg" alt="contributor-magnet" width="460" />
+  </picture>
+</h1>
 
-**Turn a quiet repo into one people contribute to.** Ten agent skills that score your repo, write the docs and good first issues from your actual code, install the bots that do the maintainer chores, and find the open source programs that send contributors your way.
+<p align="center"><b>Turn a quiet repo into one people contribute to.</b></p>
+
+<p align="center">Ten agent skills that score your repo, write the docs and good first issues from your actual code, install the bots that do the maintainer chores, and find the open source programs that send contributors your way.</p>
+
+<p align="center">
 
 [![Tests](https://github.com/Priyanshu-byte-coder/contributor-magnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Priyanshu-byte-coder/contributor-magnet/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Good first issues](https://img.shields.io/github/issues/Priyanshu-byte-coder/contributor-magnet/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Priyanshu-byte-coder/contributor-magnet/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee)
 
-Works with Claude Code, Codex, claude.ai and any agent that reads `SKILL.md`. Zero dependencies.
+</p>
+
+<p align="center">Works with Claude Code, Codex, claude.ai and any agent that reads <code>SKILL.md</code>. Zero dependencies.</p>
 
 <p align="center">
   <img src="assets/demo.svg" alt="Demo: /magnet audits acme/tinyurl-cli at 6 out of 100, asks the maintainer two questions, adds docs, labels, bots, issues and a README section, and re-audits at 100 out of 100." width="820" />
@@ -25,6 +36,10 @@ Works with Claude Code, Codex, claude.ai and any agent that reads `SKILL.md`. Ze
 
 <sub>Both cards are file checks only. Issue supply and response times need a live repo with history, so the example repos can't score them.</sub>
 
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="What one /magnet run does: Audit (score out of 100, biggest fixes first), Setup (docs, forms, labels from your real setup), Bots (/assign, unassign idle, welcome, thanks), Issues (good first issues written from your code), Programs (50+ programs that send contributors), Review (PR queue, merge bar, shoutouts)." width="100%" />
+</p>
+
 ## Score any repo in 10 seconds
 
 No install and no agent. Node 18+:
@@ -38,14 +53,9 @@ You get a score out of 100 across 7 categories, the five fixes worth the most po
 
 Even famous projects leave points on the table:
 
-| Repo | Score | Biggest gap |
-|---|:-:|---|
-| [microsoft/vscode](https://github.com/microsoft/vscode) | 67 | Every good first issue is already assigned; no claim or welcome bots |
-| [facebook/react](https://github.com/facebook/react) | 63 | Setup commands live outside the repo |
-| [freeCodeCamp/freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp) | 60 | No open `good first issue` |
-| [rust-lang/rust](https://github.com/rust-lang/rust) | 58 | Beginner work uses `E-easy`, which GitHub's good-first-issue discovery doesn't read |
-| [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | 56 | No issue forms, PR template, code of conduct or security policy |
-| [fastapi/fastapi](https://github.com/fastapi/fastapi) | 42 | No open `good first issue` |
+<p align="center">
+  <img src="assets/famous-repos.svg" alt="Contributor-Readiness scores on 4 Dec 2026: microsoft/vscode 67 (good first issues all assigned), facebook/react 63 (setup steps live outside the repo), freeCodeCamp 60 (no open good first issue), rust-lang/rust 58 (E-easy is invisible to GitHub discovery), excalidraw 56 (no issue forms, PR template or code of conduct), fastapi 42 (no open good first issue)." width="100%" />
+</p>
 
 <sub>One run each on 4 December 2026. The audit scores what a newcomer meets on GitHub itself. Big projects often keep setup guides on their own sites and run GitHub Apps the audit can't see, so read this as "what a stranger finds", not a ranking.</sub>
 
@@ -181,6 +191,8 @@ skills/
   magnet-launch/                                                    launch playbook, post templates
 examples/              the same CLI before and after a /magnet run
 test/                  audit and workflow tests (node --test)
+assets/                README images, each built by a make-*.mjs script next to it
+  brand/               logo: mark, icon, wordmark (light and dark), icon-512.png
 ```
 
 Every script runs on Node 18+ with no dependencies and answers `--help`. The workflows are plain `actions/github-script` with their settings in an `env:` block.
