@@ -12,6 +12,7 @@
 <p align="center">
 
 [![Tests](https://github.com/Priyanshu-byte-coder/contributor-magnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Priyanshu-byte-coder/contributor-magnet/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/contributor-magnet?color=3fb950)](https://www.npmjs.com/package/contributor-magnet)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Good first issues](https://img.shields.io/github/issues/Priyanshu-byte-coder/contributor-magnet/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Priyanshu-byte-coder/contributor-magnet/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee)
 
@@ -45,9 +46,10 @@
 No install and no agent. Node 18+:
 
 ```bash
-git clone --depth 1 https://github.com/Priyanshu-byte-coder/contributor-magnet
-node contributor-magnet/skills/magnet-audit/scripts/audit.mjs --repo owner/name
+npx contributor-magnet owner/name
 ```
+
+`npx contributor-magnet .` scores the repo you're in. `npx contributor-magnet --help` lists the other commands (scaffold, labels, bots, scan, pr-queue, ...).
 
 You get a score out of 100 across 7 categories, the five fixes worth the most points, and a `magnet-report/` folder with the full report, a report card image and a README badge. It uses `GITHUB_TOKEN` or your `gh` login when there is one; without a token, GitHub's anonymous rate limit allows only a few audits an hour.
 
