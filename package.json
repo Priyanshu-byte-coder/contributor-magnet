@@ -1,13 +1,22 @@
 {
   "name": "contributor-magnet",
   "version": "1.0.0",
-  "private": true,
-  "description": "Agent skills that make open source repos contributor-friendly",
+  "description": "Score any GitHub repo's Contributor-Readiness out of 100, and the agent skills that fix it: docs, contributor bots, good first issues, open source programs.",
   "type": "module",
+  "bin": { "contributor-magnet": "bin/cli.mjs" },
+  "files": ["bin/", "skills/", "LICENSE", "README.md"],
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "audit": "node skills/magnet-audit/scripts/audit.mjs"
   },
+  "keywords": [
+    "open-source", "contributors", "good-first-issue", "github", "maintainers",
+    "agent-skills", "claude-code", "codex", "audit", "cli"
+  ],
+  "homepage": "https://github.com/Priyanshu-byte-coder/contributor-magnet#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/Priyanshu-byte-coder/contributor-magnet.git" },
+  "bugs": "https://github.com/Priyanshu-byte-coder/contributor-magnet/issues",
+  "author": "Priyanshu Doshi",
   "license": "MIT"
 }
