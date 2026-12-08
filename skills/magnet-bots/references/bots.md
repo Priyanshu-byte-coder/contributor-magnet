@@ -5,6 +5,7 @@ Every bot is a single YAML file using `actions/github-script`. Config lives in t
 ## Security model
 
 - **`pull_request_target`** (welcome, merged-thanks, pr-labels, pr-hygiene, program) runs the workflow from the default branch with a write token, even for fork PRs. That's what lets it comment and label. It's safe because these workflows never check out or run PR code. Never add `actions/checkout` to them.
+- **GitHub's default block.** Since 2 December 2026 public repos block `pull_request_target` unless an Actions policy allows it; the runs fail with `startup_failure` and no jobs. `scripts/policy.mjs` creates a repo policy scoped to the magnet files that use it, allowing exactly the events those files declare (the event rule is an allowlist for the files it targets). Your other workflows keep GitHub's defaults.
 - **No `${{ }}` inside scripts.** Issue titles, comment bodies and branch names are attacker-controlled. They're read through `context.payload` as data, never pasted into the script source. The repo's tests enforce this.
 - **Maintainer-only decisions** (issue level, program points) are trusted only when `author_association` is OWNER, MEMBER or COLLABORATOR.
 

@@ -44,7 +44,13 @@ Eleven small workflows, each one a job maintainers otherwise do by hand for ever
    - `AREAS` in pr-labels: path globs for the repo's real layout.
    - `REVIEW_TIME` in welcome: only what the maintainer can keep.
 4. **Labels the bots use** must exist (`waiting on author`, `possible duplicate`, `first-time contributor`, `size: *`, `shoutout`). `magnet-setup`'s label script creates them.
-5. **Commit on a branch and open a PR.** Workflows triggered by issues, comments and `pull_request_target` run from the default branch, so nothing happens until it's merged. After merging, test: open an issue from another account (or ask a friend), comment "can I work on this?", and check the Actions tab.
+5. **Public repo: allow the PR bots.** Since 2 December 2026 GitHub blocks `pull_request_target` on public repositories unless an Actions policy allows it. Without one, welcome, merged-thanks, pr-labels, pr-hygiene and program trackers show `startup_failure` on every PR. The policy script allows that event for those files only:
+   ```bash
+   node <this skill>/scripts/policy.mjs --target <repo>            # dry run: shows the policy
+   node <this skill>/scripts/policy.mjs --target <repo> --apply    # creates or updates it (repo admin, via gh)
+   ```
+   Show the dry run and get the user's OK before `--apply`: it changes repo settings. If it can't (no admin, org rules), it prints the Settings → Actions → Policies steps for the owner. Re-run it after adding a program tracker, since the policy lists files by name.
+6. **Commit on a branch and open a PR.** Workflows triggered by issues, comments and `pull_request_target` run from the default branch, so nothing happens until it's merged. After merging, test: open an issue from another account (or ask a friend), comment "can I work on this?", and check the Actions tab.
 
 Details, permissions, security notes and the lesson behind each bot: [references/bots.md](references/bots.md).
 

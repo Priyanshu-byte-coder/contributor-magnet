@@ -105,3 +105,8 @@ if (kept.length) console.log(`Already there, left alone (use --force to replace)
 const existing = readdirSync(outDir).filter((f) => !f.startsWith('magnet-'));
 if (existing.length) console.log(`\nYour other workflows: ${existing.join(', ')}. Check none of them already does the same job (two claim bots will fight).`);
 console.log('\nNext: edit the env: block at the top of each file (limits, label names), commit, push. They run from the default branch.');
+const prt = [...done, ...kept].filter((f) => readFileSync(join(outDir, f), 'utf8').includes('pull_request_target'));
+if (prt.length) {
+  console.log(`\nPublic repo? GitHub blocks pull_request_target there unless an Actions policy allows it, so ${prt.join(', ')} would fail at startup on every PR.`);
+  console.log(`Allow them once (dry run first, needs repo admin):\n  npx contributor-magnet bots-policy --target ${target} --apply`);
+}
