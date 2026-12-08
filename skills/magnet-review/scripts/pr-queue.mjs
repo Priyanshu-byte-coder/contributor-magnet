@@ -2,20 +2,26 @@
 // The review queue: every open PR with what it's waiting on, sorted so the people who have
 // waited longest on *you* come first.
 //
-//   node pr-queue.mjs [--repo owner/name] [--json]
+//   node pr-queue.mjs [--repo owner/name] [--json] [--out file]
 //
 // Per PR: author (and whether it's their first PR), age, who it's waiting on, CI state
 // (including first-timer runs held for approval), conflicts, linked issue and whether the
 // author is assigned to it, size, and other PRs that claim the same issue.
 
 import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 if (args.includes('-h') || args.includes('--help')) {
-  console.log("Usage:\n  node pr-queue.mjs [--repo owner/name] [--json]");
+  console.log("Usage:\n  node pr-queue.mjs [--repo owner/name] [--json] [--out file]");
   process.exit(0);
 }
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const out = opt('--out');
+if (args.includes('--out') && (!out || out.startsWith('--'))) {
+  console.error('Error: --out needs a file path');
+  process.exit(2);
+}
 const gh = (argv) => execFileSync('gh', argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 const repo = opt('--repo') || gh(['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner']).trim();
 const DAY = 864e5;
@@ -98,23 +104,31 @@ const rank = (r) => (r.waitingOn === 'you' && !r.team && !r.bot ? 0 : r.waitingO
 rows.sort((a, b) => rank(a) - rank(b) || b.waitingDays - a.waitingDays || b.firstTimer - a.firstTimer);
 
 if (args.includes('--json')) {
-  console.log(JSON.stringify(rows, null, 2));
+  const output = JSON.stringify(rows, null, 2);
+  if (out) writeFileSync(out, `${output}\n`);
+  console.log(output);
 } else {
   const yours = rows.filter((r) => r.waitingOn === 'you' && !r.team);
-  console.log(`${repo}: ${rows.length} open PRs, ${yours.length} outside PRs waiting on you\n`);
-  console.log('| PR | Author | Waiting on | For | CI | Size | Issue | Flags |');
-  console.log('|---|---|---|---|---|---|---|---|');
-  for (const r of rows) {
-    const flags = [
-      r.firstTimer && 'first-timer',
-      r.team && 'team',
-      r.bot && 'bot',
-      r.ci === 'held' && 'approve CI run',
-      r.assignedElsewhere.length && `issue assigned to someone else (#${r.assignedElsewhere.join(', #')})`,
-      r.sameIssue.length && `same issue as #${r.sameIssue.join(', #')}`,
-      !r.linked.length && !r.team && !r.bot && 'no linked issue',
-      r.size > 1000 && 'huge',
-    ].filter(Boolean).join(', ');
-    console.log(`| #${r.number} ${r.title.slice(0, 50)} | @${r.author} | ${r.waitingOn} | ${r.waitingDays}d | ${r.ci} | ${r.size} | ${r.linked.map((n) => `#${n}`).join(' ') || '-'} | ${flags} |`);
-  }
+  const lines = [
+    `${repo}: ${rows.length} open PRs, ${yours.length} outside PRs waiting on you`,
+    '',
+    '| PR | Author | Waiting on | For | CI | Size | Issue | Flags |',
+    '|---|---|---|---|---|---|---|---|',
+    ...rows.map((r) => {
+      const flags = [
+        r.firstTimer && 'first-timer',
+        r.team && 'team',
+        r.bot && 'bot',
+        r.ci === 'held' && 'approve CI run',
+        r.assignedElsewhere.length && `issue assigned to someone else (#${r.assignedElsewhere.join(', #')})`,
+        r.sameIssue.length && `same issue as #${r.sameIssue.join(', #')}`,
+        !r.linked.length && !r.team && !r.bot && 'no linked issue',
+        r.size > 1000 && 'huge',
+      ].filter(Boolean).join(', ');
+      return `| #${r.number} ${r.title.slice(0, 50)} | @${r.author} | ${r.waitingOn} | ${r.waitingDays}d | ${r.ci} | ${r.size} | ${r.linked.map((n) => `#${n}`).join(' ') || '-'} | ${flags} |`;
+    }),
+  ];
+  const output = lines.join('\n');
+  if (out) writeFileSync(out, `${output}\n`);
+  console.log(output);
 }
