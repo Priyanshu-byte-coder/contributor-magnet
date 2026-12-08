@@ -56,11 +56,11 @@ jobs:
             ];
             for (const [re, label] of TYPES) if (re.test(title)) want.add(label);
 
-            const glob = (g) => new RegExp('^' + g.trim().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
+            const globToRegExp = (g) => new RegExp('^' + g.trim().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
             let areas = {};
             try { areas = JSON.parse(process.env.AREAS || '{}'); } catch (e) { core.warning(`AREAS is not valid JSON: ${e.message}`); }
             for (const [label, globs] of Object.entries(areas)) {
-              const res = globs.split(',').filter(Boolean).map(glob);
+              const res = globs.split(',').filter(Boolean).map(globToRegExp);
               if (files.some((f) => res.some((re) => re.test(f)))) want.add(label);
             }
             // Docs-only or tests-only PRs get the type too, even without a prefix.

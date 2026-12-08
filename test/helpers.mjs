@@ -45,8 +45,12 @@ export function extractEnv(yamlText) {
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
+// actions/github-script passes these names into every script, so a script that declares one of
+// them (const glob = ...) throws a SyntaxError at startup. Compiling with them catches that here.
+const INJECTED = ['require', '__original_require__', 'octokit', 'getOctokit', 'exec', 'glob', 'io', 'fetch'];
+
 export function compile(script) {
-  return new AsyncFunction('github', 'context', 'core', 'process', script);
+  return new AsyncFunction('github', 'context', 'core', 'process', ...INJECTED, script);
 }
 
 export function loadWorkflow(path) {
