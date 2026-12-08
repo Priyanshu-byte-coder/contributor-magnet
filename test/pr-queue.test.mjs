@@ -62,7 +62,9 @@ test('pr-queue: help documents --out', (t) => {
   assert.match(result.stdout, /\[--out file\]/);
 });
 
-test('pr-queue: --out writes the same summary and Markdown table while preserving console output', (t) => {
+test('pr-queue: --out writes the same summary and Markdown table while preserving console output', {
+  skip: process.platform === 'win32' && 'Fake gh shebang script is not executable on Windows',
+}, (t) => {
   const { root, run } = setup(t);
   const defaultResult = run('--repo', 'acme/widgets');
   assert.equal(defaultResult.status, 0, defaultResult.stderr);
