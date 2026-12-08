@@ -12,7 +12,7 @@ const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding:
 test('cli: --help lists every command and exits 0', () => {
   const r = run('--help');
   assert.equal(r.status, 0);
-  for (const c of ['audit', 'scaffold', 'labels', 'bots', 'scan', 'file-issues', 'pr-queue', 'merge-chain']) {
+  for (const c of ['audit', 'scaffold', 'labels', 'bots', 'bots-policy', 'scan', 'file-issues', 'pr-queue', 'merge-chain']) {
     assert.match(r.stdout, new RegExp(`\\n  ${c} `));
   }
 });
@@ -24,7 +24,7 @@ test('cli: unknown command exits 2', () => {
 });
 
 test('cli: every command forwards --help to its script', () => {
-  for (const c of ['audit', 'scaffold', 'labels', 'bots', 'scan', 'file-issues', 'pr-queue', 'merge-chain']) {
+  for (const c of ['audit', 'scaffold', 'labels', 'bots', 'bots-policy', 'scan', 'file-issues', 'pr-queue', 'merge-chain']) {
     const r = run(c, '--help');
     assert.equal(r.status, 0, `${c} --help: ${r.stderr}`);
   }

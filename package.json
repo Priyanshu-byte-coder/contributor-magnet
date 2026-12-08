@@ -1,6 +1,6 @@
 {
   "name": "contributor-magnet",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Score any GitHub repo's Contributor-Readiness out of 100, and the agent skills that fix it: docs, contributor bots, good first issues, open source programs.",
   "type": "module",
   "bin": { "contributor-magnet": "bin/cli.mjs" },

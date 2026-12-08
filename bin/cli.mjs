@@ -11,6 +11,7 @@ const COMMANDS = {
   scaffold: ['magnet-setup/scripts/scaffold.mjs', 'Write CONTRIBUTING, issue forms, PR template, CoC'],
   labels: ['magnet-setup/scripts/labels.mjs', 'Create or align labels (dry run until --apply)'],
   bots: ['magnet-bots/scripts/install.mjs', 'Install the contributor bot workflows'],
+  'bots-policy': ['magnet-bots/scripts/policy.mjs', 'Allow the PR bots on a public repo (dry run until --apply)'],
   scan: ['magnet-issues/scripts/scan.mjs', 'Find good-first-issue candidates in the code'],
   'file-issues': ['magnet-issues/scripts/file-issues.mjs', 'File issues from a JSON list'],
   'pr-queue': ['magnet-review/scripts/pr-queue.mjs', 'Open PRs sorted by what to review first'],

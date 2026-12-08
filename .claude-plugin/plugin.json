@@ -1,6 +1,6 @@
 {
   "name": "contributor-magnet",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ten agent skills that make an open source repo contributor-friendly: audit score, docs and templates, contributor bots, good first issues, README, 50+ open source programs, PR review at scale, retention and launch",
   "author": { "name": "Priyanshu Doshi", "url": "https://github.com/Priyanshu-byte-coder" },
   "homepage": "https://github.com/Priyanshu-byte-coder/contributor-magnet",

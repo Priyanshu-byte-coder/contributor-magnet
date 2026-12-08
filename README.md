@@ -174,7 +174,7 @@ A score from file checks alone says "(files only)" on the badge.
 
 **Do I need to join a program?** No, but if you want a wave of contributors it's the fastest way. `magnet-programs` helps you pick one you can actually review for.
 
-**Are the bots safe on a public repo?** They use only the default `GITHUB_TOKEN` with the narrowest permissions, never check out PR code under `pull_request_target`, and never splice issue or comment text into scripts. The tests check all three.
+**Are the bots safe on a public repo?** They use only the default `GITHUB_TOKEN` with the narrowest permissions, never check out PR code under `pull_request_target`, and never splice issue or comment text into scripts. The tests check all three. On a public repo, run `npx contributor-magnet bots-policy --apply` once: GitHub now blocks `pull_request_target` unless a policy allows it, and the PR bots need it.
 
 <details>
 <summary><b>What's inside</b></summary>
@@ -184,7 +184,7 @@ skills/
   magnet/              orchestrator
   magnet-audit/        scripts/audit.mjs, checks.mjs, card.mjs      scoring reference
   magnet-setup/        scripts/scaffold.mjs, labels.mjs             templates/ (forms, CONTRIBUTING, labels.json, …)
-  magnet-bots/         scripts/install.mjs                          templates/workflows/magnet-*.yml
+  magnet-bots/         scripts/install.mjs, policy.mjs              templates/workflows/magnet-*.yml
   magnet-issues/       scripts/scan.mjs, file-issues.mjs            issue recipes
   magnet-readme/                                                    README blocks
   magnet-programs/                                                  programs.md, playbook.md
