@@ -92,6 +92,13 @@ test('card and badge render', () => {
   assert.match(partial, /files%20only/);
   const imageUrl = partial.slice(partial.indexOf('](') + 2, partial.indexOf(')]('));
   assert.doesNotMatch(imageUrl, /[()]/, 'badge URL must not contain raw parentheses');
+  // Dark is the default; --theme light swaps background and text colours, same layout.
+  assert.match(svg, /fill="#0d1117"/);
+  const light = renderCard({ name: 'o/r', report, theme: 'light' });
+  assert.match(light, /^<svg/);
+  assert.match(light, /fill="#ffffff"/);
+  assert.match(light, /fill: #1f2328/);
+  assert.doesNotMatch(light, /#0d1117/);
 });
 
 test('the finished example scores 100 on file checks', () => {

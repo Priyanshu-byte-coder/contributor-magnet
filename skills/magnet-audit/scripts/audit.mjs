@@ -6,6 +6,7 @@
 //   node audit.mjs . --out magnet-report      where to write report.md, report.json and card.svg
 //   node audit.mjs . --offline                file checks only, no network
 //   node audit.mjs . --name acme/app          name shown on the report and card
+//   node audit.mjs . --theme light            light report card (default: dark)
 //
 // Zero dependencies. Node 18+. Uses GITHUB_TOKEN, GH_TOKEN or `gh auth token` when available.
 
@@ -20,7 +21,7 @@ const { median, hours, MAINTAINER, GFI, HELP } = _internal;
 const DAY = 864e5;
 
 function parseArgs(argv) {
-  const args = { path: null, repo: null, name: null, out: 'magnet-report', offline: false, json: false, sample: null };
+  const args = { path: null, repo: null, name: null, out: 'magnet-report', offline: false, json: false, sample: null, theme: 'dark' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--repo') args.repo = argv[++i];
@@ -29,6 +30,7 @@ function parseArgs(argv) {
     else if (a === '--offline') args.offline = true;
     else if (a === '--json') args.json = true;
     else if (a === '--sample') args.sample = Number(argv[++i]);
+    else if (a === '--theme') args.theme = argv[++i];
     else if (a === '-h' || a === '--help') args.help = true;
     else if (!a.startsWith('--')) args.path = a;
   }
@@ -149,7 +151,7 @@ function markdownReport({ name, report, badge, mode }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label] [--offline] [--json] [--sample N]');
+    console.log('Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label]  [--offline] [--json] [--sample N] [--theme dark|light]');
     return;
   }
 
@@ -194,7 +196,7 @@ async function main() {
   const json = { name, mode, generated: new Date().toISOString(), badge, ...report };
   writeFileSync(join(outDir, 'report.json'), JSON.stringify(json, null, 2));
   writeFileSync(join(outDir, 'report.md'), markdownReport({ name, report, badge, mode }));
-  writeFileSync(join(outDir, 'card.svg'), renderCard({ name, report }));
+  writeFileSync(join(outDir, 'card.svg'), renderCard({ name, report, theme: args.theme }));
 
   if (args.json) {
     console.log(JSON.stringify(json, null, 2));
