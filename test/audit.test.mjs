@@ -41,6 +41,7 @@ test('a well set up repo scores high on file checks', () => {
     '.github/ISSUE_TEMPLATE/config.yml': 'blank_issues_enabled: false',
     '.github/pull_request_template.md': 'Closes #',
     '.github/FUNDING.yml': 'github: me',
+    'GOVERNANCE.md': 'How contributors become maintainers.',
     '.devcontainer/devcontainer.json': '{}',
     '.env.example': 'TOKEN=',
     'package.json': '{"scripts":{"dev:demo":"x"}}',
@@ -92,6 +93,13 @@ test('card and badge render', () => {
   assert.match(partial, /files%20only/);
   const imageUrl = partial.slice(partial.indexOf('](') + 2, partial.indexOf(')]('));
   assert.doesNotMatch(imageUrl, /[()]/, 'badge URL must not contain raw parentheses');
+  // Dark is the default; --theme light swaps background and text colours, same layout.
+  assert.match(svg, /fill="#0d1117"/);
+  const light = renderCard({ name: 'o/r', report, theme: 'light' });
+  assert.match(light, /^<svg/);
+  assert.match(light, /fill="#ffffff"/);
+  assert.match(light, /fill: #1f2328/);
+  assert.doesNotMatch(light, /#0d1117/);
 });
 
 test('the finished example scores 100 on file checks', () => {
@@ -103,4 +111,13 @@ test('the finished example scores 100 on file checks', () => {
 test('a subfolder of a checkout does not borrow the parent repo from git remote', async () => {
   const { repoFromGitRemote } = await import('../skills/magnet-audit/scripts/github.mjs');
   assert.equal(repoFromGitRemote(quiet), null);
+});
+
+test('governance check: GOVERNANCE.md or a maintainer ladder in CONTRIBUTING', () => {
+  const byId = (map) => Object.fromEntries(runChecks({ files: mem(map), api: null }).results.map((r) => [r.id, r]));
+  assert.equal(byId({ 'GOVERNANCE.md': 'roles' }).governance.earned, 1);
+  assert.equal(byId({ 'docs/GOVERNANCE.md': 'roles' }).governance.earned, 1);
+  assert.equal(byId({ 'CONTRIBUTING.md': '## Becoming a maintainer\nReview PRs for a while.' }).governance.earned, 1);
+  assert.equal(byId({ 'CONTRIBUTING.md': 'A maintainer reviews within 3 days.' }).governance.earned, 0);
+  assert.equal(byId({}).governance.earned, 0);
 });
