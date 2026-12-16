@@ -19,6 +19,7 @@ node <this skill>/scripts/audit.mjs --repo owner/name      # any public repo, no
 node <this skill>/scripts/audit.mjs . --offline            # file checks only, no network
 node <this skill>/scripts/audit.mjs . --out magnet-report  # output folder (default: magnet-report)
 node <this skill>/scripts/audit.mjs . --name acme/app      # name on the report and card
+node <this skill>/scripts/audit.mjs . --theme light        # light card for light READMEs (default: dark)
 ```
 
 Live GitHub data is read only when the path is the root of a checkout with a GitHub `origin`. For a subfolder (a package in a monorepo, say), pass `--repo owner/name` as well if you want the repo's issue and PR data.

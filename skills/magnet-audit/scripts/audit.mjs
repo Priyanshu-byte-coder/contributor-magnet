@@ -151,7 +151,7 @@ function markdownReport({ name, report, badge, mode }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label]  [--offline] [--json] [--sample N] [--theme dark|light]');
+    console.log('Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label] [--offline] [--json] [--sample N] [--theme dark|light]');
     return;
   }
 

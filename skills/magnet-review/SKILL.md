@@ -16,7 +16,7 @@ The reason contributors stay or leave is how their PR is treated. Fast, kind and
 1. **Get standing rules from the maintainer first** (save them if your agent has memory): what you may do without asking (comment, request changes, approve, merge, close), the merge bar, scope boundaries, the voice for comments, and whether comments must avoid any mention of AI. Never merge or close without that permission.
 2. **Build the queue:**
    ```bash
-   node <this skill>/scripts/pr-queue.mjs --repo owner/name
+   node <this skill>/scripts/pr-queue.mjs --repo owner/name            # add --out queue.md to save the table
    ```
    Outside PRs waiting on the maintainer come first, longest wait first, first-timers breaking ties. Flags: `approve CI run` (GitHub held Actions for a new contributor), `issue assigned to someone else`, `same issue as #N`, `no linked issue`, `huge`.
 3. **For each PR**, decide with [references/review-playbook.md](references/review-playbook.md):
