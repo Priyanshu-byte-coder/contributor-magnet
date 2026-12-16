@@ -396,13 +396,25 @@ export const CHECKS = [
     },
   },
   {
-    id: 'community', category: 'recognition', points: 2, title: 'A place to ask questions',
+    id: 'community', category: 'recognition', points: 1, title: 'A place to ask questions',
     fix: 'Turn on GitHub Discussions (or link a Discord) and point questions there from the issue chooser.', skill: 'magnet-setup',
     run: ({ files, api }) => {
-      if (api?.meta?.has_discussions) return { earned: 2, detail: 'Discussions on' };
+      if (api?.meta?.has_discussions) return { earned: 1, detail: 'Discussions on' };
       const text = `${readme(files)}\n${contributing(files)}`;
       const ok = /discord\.(gg|com)|\/discussions|slack\.com|zulipchat|matrix\.to|gitter\.im/i.test(text);
-      return { earned: ok ? 2 : 0, detail: ok ? 'chat or Discussions linked' : 'nowhere to ask questions' };
+      return { earned: ok ? 1 : 0, detail: ok ? 'chat or Discussions linked' : 'nowhere to ask questions' };
+    },
+  },
+  {
+    id: 'governance', category: 'recognition', points: 1, title: 'Path from contributor to maintainer',
+    fix: 'Add GOVERNANCE.md, or a CONTRIBUTING section on becoming a maintainer: what earns trust, who decides, and how roles grow. A written ladder helps retention.',
+    skill: 'magnet-retain',
+    run: ({ files }) => {
+      const gov = docPath(files, 'governance');
+      if (gov) return { earned: 1, detail: gov };
+      const text = contributing(files);
+      const ladder = /becom(e|ing) a (maintainer|committer)|maintainer (ladder|path|role|track)|path to (maintainer|committer)|contributor to maintainer/i.test(text);
+      return { earned: ladder ? 1 : 0, detail: ladder ? 'maintainer path in CONTRIBUTING' : 'no GOVERNANCE.md or maintainer path' };
     },
   },
   {

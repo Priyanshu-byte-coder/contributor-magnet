@@ -78,5 +78,6 @@ Detected by reading `.github/workflows/*.yml`.
 | Check | Points | Full marks when | Why |
 |---|---|---|---|
 | contributors-wall | 2 | contrib.rocks, all-contributors or similar in the README | Being seen is the main reward most contributors get |
-| community | 2 | Discussions on, or a Discord/Slack/Matrix link | Somewhere to ask that isn't an issue |
+| community | 1 | Discussions on, or a Discord/Slack/Matrix link | Somewhere to ask that isn't an issue |
+| governance | 1 | `GOVERNANCE.md`, or a CONTRIBUTING section on becoming a maintainer | A written path from contributor to maintainer helps retention |
 | funding | 1 | `.github/FUNDING.yml` | Sponsors and OSS perk programs look for it |
