@@ -107,6 +107,21 @@ test('the finished example scores 100 on file checks', () => {
   assert.equal(report.score, 100, JSON.stringify(report.fixes.map((f) => [f.id, f.detail])));
 });
 
+test('the Python example gains a runnable quickstart and documented environment', () => {
+  const audit = (name) => {
+    const path = fileURLToPath(new URL(`../examples/python-${name}`, import.meta.url));
+    return runChecks({ files: localFiles(path), api: null });
+  };
+  const before = audit('quiet');
+  const after = audit('magnet');
+  assert.equal(after.score, 100, JSON.stringify(after.fixes.map((f) => [f.id, f.detail])));
+  for (const id of ['quickstart', 'env-example']) {
+    assert.equal(before.results.find((r) => r.id === id).earned, 0);
+    const check = after.results.find((r) => r.id === id);
+    assert.equal(check.earned, check.points);
+  }
+});
+
 test('a subfolder of a checkout does not borrow the parent repo from git remote', async () => {
   const { repoFromGitRemote } = await import('../skills/magnet-audit/scripts/github.mjs');
   assert.equal(repoFromGitRemote(quiet), null);
