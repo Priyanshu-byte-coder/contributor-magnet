@@ -21,6 +21,27 @@ test('every workflow template has a valid github-script body or uses an action',
   }
 });
 
+test('copies of the bots in this repo and the examples compile too', () => {
+  // The templates get fixed first; copies in .github/ and examples/ can be left behind.
+  const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const dirs = [join(ROOT, '.github', 'workflows')];
+  for (const ex of readdirSync(join(ROOT, 'examples'), { withFileTypes: true })) {
+    if (ex.isDirectory()) dirs.push(join(ROOT, 'examples', ex.name, '.github', 'workflows'));
+  }
+  let checked = 0;
+  for (const dir of dirs) {
+    let names = [];
+    try { names = readdirSync(dir); } catch { continue; }
+    for (const f of names.filter((n) => /^magnet-.*\.ya?ml$/.test(n))) {
+      const { script } = loadWorkflow(join(dir, f));
+      if (!script) continue;
+      assert.doesNotThrow(() => compile(script), `${join(dir, f)} does not compile`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 10, `only ${checked} copies found`);
+});
+
 test('workflows that run on pull_request_target never check out code', () => {
   for (const f of files) {
     const { text } = loadWorkflow(join(DIR, f));
