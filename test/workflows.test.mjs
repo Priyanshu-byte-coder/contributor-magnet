@@ -79,9 +79,9 @@ test('claim: custom replies expand known placeholders and preserve unknown ones'
   assert.match(defaults.at(-1).params.body, /^Assigned to @newbie\. You have \*\*7 days/);
 });
 
-async function runWelcome(kind, overrides = {}) {
+async function runWelcome(kind, overrides = {}, repo) {
   const { script, env } = loadWorkflow(join(DIR, 'magnet-welcome.yml'));
-  const github = fakeGitHub({ listForRepo: () => [] });
+  const github = fakeGitHub({ repo, listForRepo: () => [] });
   const item = { number: 3, user: { login: 'newbie' } };
   const context = { repo: { owner: 'o', repo: 'r' }, payload: { [kind]: item } };
   await compile(script)(github, context, fakeCore(), { env: { ...env, ...overrides } });
@@ -98,6 +98,12 @@ test('welcome: issue and PR messages can be translated independently', async () 
   assert.equal(await runWelcome('pull_request', overrides), 'Gracias por #3 en r. Revisión en 2 días.');
   assert.match(await runWelcome('issue'), /^Thanks for opening your first issue here, @newbie!/);
   assert.match(await runWelcome('pull_request'), /within 48 hours/);
+});
+
+test('welcome: use the default if an optional placeholder renders an empty comment', async () => {
+  const repo = { default_branch: 'main', has_discussions: false };
+  const fallback = await runWelcome('issue', {}, repo);
+  assert.equal(await runWelcome('issue', { MSG_WELCOME_ISSUE: ' {questions} ' }, repo), fallback);
 });
 
 test('claim: taken replies can mention all current assignees', async () => {

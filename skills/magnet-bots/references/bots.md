@@ -31,7 +31,7 @@ Claim replies also accept `{days}` and `{limit}`. Some replies have extra fields
 | `MSG_TAKEN` | `{assignees}` (comma-separated @mentions) |
 | `MSG_LIMIT` | `{count}` (open issues) and `{refs}` (issue references) |
 
-In `magnet-welcome.yml`, set `MSG_WELCOME_ISSUE` and `MSG_WELCOME_PR` independently. Both accept `{review_time}` (the configured `REVIEW_TIME`), `{contributing}` (guide URL), `{gfi}` (unassigned good first issues URL) and `{questions}` (questions URL, possibly empty). Translate `REVIEW_TIME` too if you use it. Custom messages include only the text you supply, even when `STAR_ASK` is enabled.
+In `magnet-welcome.yml`, set `MSG_WELCOME_ISSUE` and `MSG_WELCOME_PR` independently. Both accept `{review_time}` (the configured `REVIEW_TIME`), `{contributing}` (guide URL), `{gfi}` (unassigned good first issues URL) and `{questions}` (questions URL, possibly empty). If the result is blank, the bot uses the default welcome. Translate `REVIEW_TIME` too if you use it. Custom messages include only the text you supply, even when `STAR_ASK` is enabled.
 
 ```yaml
 env:
