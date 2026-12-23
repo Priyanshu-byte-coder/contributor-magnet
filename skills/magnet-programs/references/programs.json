@@ -1,0 +1,55 @@
+{
+  "updated": "2026-12-03",
+  "windows": [
+    {
+      "id": "gsoc-2026-org",
+      "name": "Google Summer of Code (GSoC)",
+      "url": "https://summerofcode.withgoogle.com/",
+      "label": "Org applications",
+      "start": "2026-01-19",
+      "end": "2026-02-03",
+      "note": "usually mid-Jan to early Feb; 2027 dates not yet published"
+    },
+    {
+      "id": "ghc-2026-cfp",
+      "name": "Grace Hopper Open Source Day",
+      "url": "https://ghc.anitab.org/programs-and-awards/open-source-day/",
+      "label": "CFP",
+      "start": "2026-01-29",
+      "end": "2026-02-27"
+    },
+    {
+      "id": "ssoc-2026-projects",
+      "name": "Social Summer of Code (SSoC)",
+      "url": "https://socialsummerofcode.com/",
+      "label": "Project and mentor registration",
+      "start": "2026-04-01",
+      "end": "2026-05-30"
+    },
+    {
+      "id": "swoc-2027-projects",
+      "name": "Social Winter of Code (SWoC)",
+      "url": "https://www.swoc.in/",
+      "label": "Project Admin registration",
+      "start": "2026-08-20",
+      "end": "2026-12-31",
+      "note": "projects announced 15 Dec"
+    },
+    {
+      "id": "wocs-2026-registration",
+      "name": "Winter of Code Social (WOCS)",
+      "url": "https://woc.codesocial.tech/",
+      "label": "Registration",
+      "start": "2026-10-01",
+      "end": "2026-12-31"
+    },
+    {
+      "id": "winter-of-code-2026-registration",
+      "name": "Winter of Code 6.0",
+      "url": "https://www.startupgrantsindia.com/competitions/winter-of-code-2026",
+      "label": "Registration",
+      "start": "2026-12-20",
+      "end": "2026-12-31"
+    }
+  ]
+}

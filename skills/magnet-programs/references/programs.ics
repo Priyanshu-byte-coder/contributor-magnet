@@ -1,0 +1,65 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Contributor Magnet//Program Windows//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:gsoc-2026-org@contributor-magnet
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20260119
+DTEND;VALUE=DATE:20260204
+SUMMARY:Google Summer of Code (GSoC): Org applications
+DESCRIPTION:Check the official program page before acting: https://summerof
+ code.withgoogle.com/
+URL:https://summerofcode.withgoogle.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:ghc-2026-cfp@contributor-magnet
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20260129
+DTEND;VALUE=DATE:20260228
+SUMMARY:Grace Hopper Open Source Day: CFP
+DESCRIPTION:Check the official program page before acting: https://ghc.anit
+ ab.org/programs-and-awards/open-source-day/
+URL:https://ghc.anitab.org/programs-and-awards/open-source-day/
+END:VEVENT
+BEGIN:VEVENT
+UID:ssoc-2026-projects@contributor-magnet
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20260401
+DTEND;VALUE=DATE:20260531
+SUMMARY:Social Summer of Code (SSoC): Project and mentor registration
+DESCRIPTION:Check the official program page before acting: https://socialsu
+ mmerofcode.com/
+URL:https://socialsummerofcode.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:swoc-2027-projects@contributor-magnet
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20260820
+DTEND;VALUE=DATE:20270101
+SUMMARY:Social Winter of Code (SWoC): Project Admin registration
+DESCRIPTION:Check the official program page before acting: https://www.swoc
+ .in/
+URL:https://www.swoc.in/
+END:VEVENT
+BEGIN:VEVENT
+UID:wocs-2026-registration@contributor-magnet
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20270101
+SUMMARY:Winter of Code Social (WOCS): Registration
+DESCRIPTION:Check the official program page before acting: https://woc.code
+ social.tech/
+URL:https://woc.codesocial.tech/
+END:VEVENT
+BEGIN:VEVENT
+UID:winter-of-code-2026-registration@contributor-magnet
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20270101
+SUMMARY:Winter of Code 6.0: Registration
+DESCRIPTION:Check the official program page before acting: https://www.star
+ tupgrantsindia.com/competitions/winter-of-code-2026
+URL:https://www.startupgrantsindia.com/competitions/winter-of-code-2026
+END:VEVENT
+END:VCALENDAR

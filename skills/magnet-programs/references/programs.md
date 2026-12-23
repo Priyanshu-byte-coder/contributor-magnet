@@ -4,6 +4,12 @@ Every list of open source programs online is written for contributors: "where ca
 
 Researched 2026-12-03. Dates move every season. Before acting on any row, open the official link and confirm the current window. Rows marked *(verify)* had no confirmed current-season date at research time.
 
+## Registration calendar
+
+Import or subscribe to [programs.ics](https://raw.githubusercontent.com/Priyanshu-byte-coder/contributor-magnet/main/skills/magnet-programs/references/programs.ics) for the registration windows with explicit start and end dates below. The dates are copied from the research above, not predictions for future seasons. Approximate, unconfirmed, or open-ended windows remain in the tables only.
+
+When updating a dated registration window, edit [programs.json](programs.json), update its research date, and run `node skills/magnet-programs/scripts/calendar.mjs` from the repository root to regenerate the calendar and corresponding table cells. Always check the program's official page before updating dates. The calendar treats the closing date as inclusive.
+
 ## How to read this
 
 | Column | Meaning |
@@ -24,7 +30,7 @@ These bring the biggest waves of new contributors. They give points per merged P
 |---|---|---|---|---|---|---|---|
 | [GirlScript Summer of Code (GSSoC)](https://gssoc.girlscript.org/) | India, open worldwide | open call | Project Admin applications opened 24 Mar 2026; selections late Mar to early Apr | 15 May – 15 Aug 2026 | No (certificates, swag, points) | XL (50k+ participants) | 2026 added an "Agents for India" AI track beside the open source track. Biggest single source of contributors. Expect volume and AI-slop PRs; set up claim caps and a merge bar before it starts |
 | [Hacktoberfest](https://hacktoberfest.com/) | Global (DigitalOcean, MLH, DEV) | topic (`hacktoberfest` topic or `hacktoberfest-accepted` label) | Add the topic any time before October | 1–31 Oct | No | XL (115k in 2026) | **2026 change: PRs no longer earn rewards.** The event moved to open-weight models and open source AI Fests after maintainers burned out on spam PRs. About 147k repos still carry the topic, so it still works as discovery, but expect far less PR volume than past years |
-| [Google Summer of Code (GSoC)](https://summerofcode.withgoogle.com/) | Global | org | Org applications mid-Jan to early Feb (2026: 19 Jan – 3 Feb); 2027 dates not yet published | May – Aug (flexible up to Nov) | Yes, $1,500–$6,600 | L (700+ orgs) | Hard for a young single-repo project to get accepted. The common route is joining an **umbrella org** (Python Software Foundation, NumFOCUS, OSGeo, CERN-HSF, Apache) as a sub-project |
+| [Google Summer of Code (GSoC)](https://summerofcode.withgoogle.com/) | Global | org | Org applications 19 Jan – 3 Feb 2026; usually mid-Jan to early Feb; 2027 dates not yet published | May – Aug (flexible up to Nov) | Yes, $1,500–$6,600 | L (700+ orgs) | Hard for a young single-repo project to get accepted. The common route is joining an **umbrella org** (Python Software Foundation, NumFOCUS, OSGeo, CERN-HSF, Apache) as a sub-project |
 
 ### Medium (seasonal "of Code" programs, mostly India)
 
@@ -32,14 +38,14 @@ These bring the biggest waves of new contributors. They give points per merged P
 |---|---|---|---|---|---|
 | [Social Winter of Code (SWoC)](https://www.swoc.in/) | SWoC (Season 7) | Project Admin registration 20 Aug – 31 Dec 2026; projects announced 15 Dec | 1 Jan – 30 Mar 2027 | L | Live leaderboard and certificates. **Open now** |
 | [Winter of Code Social (WOCS)](https://woc.codesocial.tech/) | Code Social | Registration 1 Oct – 31 Dec 2026 | 1 Nov 2026 – 31 Jan 2027 | M–L | Labels `wocs` plus `level 1/2/3` (2, 5 or 11 points), set before merge; PR webhook required. |
-| [Social Summer of Code (SSoC)](https://socialsummerofcode.com/) | SSoC (Season 5 in 2026) | Project and mentor registration 1 Apr – 30 May | 1 Jun – Aug | M–L | Fills the summer gap if you are not in GSSoC |
+| [Social Summer of Code (SSoC)](https://socialsummerofcode.com/) | SSoC (Season 5 in 2026) | Project and mentor registration 1 Apr – 30 May 2026 | 1 Jun – Aug | M–L | Fills the summer gap if you are not in GSSoC |
 | [Nexus Spring of Code (NSoC)](https://www.nsoc.in/) | Nexus / BYAMN | Registration from ~23 Mar; projects announced ~28 Apr (2026) | ~45 days, Apr – 15 May; also a Winter Edition | M | Short and intense |
 | [Apertre](https://opensourceweekend.org/events/apertre-30-2026) | Resourcio Community | Before February *(verify)* | 30 days (2026: 1 Feb – 1 Mar) | M | Prize pool and swag |
 | [Kharagpur Winter of Code (KWoC)](https://kwoc.kossiitkgp.org/) | KOSS, IIT Kharagpur | Mentors register projects in November; list published last week of Nov | 5 weeks, Dec – Jan | M | Needs at least 2 open issues and a well-documented README |
 | [Delta Winter of Code (DWoC)](https://dwoc.io/) | Delta Force, NIT Trichy | Nov *(verify)* | Dec – Jan | S–M | |
 | [JGEC Winter of Code (JWoC)](https://jgec-winter-of-code.github.io/) | Developers' JGEC | Projects announced 30 Dec | 5 Jan – 19 Feb | S–M | |
 | [Winter of Code (GDG on Campus IIIT Kalyani)](https://winter-of-code-5.devfolio.co/) | GDG IIIT Kalyani | Dec *(verify)* | Jan (2026 edition: 10–25 Jan) | S–M | |
-| [Winter of Code 6.0](https://www.startupgrantsindia.com/competitions/winter-of-code-2026) | Independent | Registration 20–31 Dec 2026 | Early 2027 *(verify)* | S–M | |
+| [Winter of Code 6.0](https://www.startupgrantsindia.com/competitions/winter-of-code-2026) | Independent | Registration 20 Dec – 31 Dec 2026 | Early 2027 *(verify)* | S–M | |
 | [Winter of Code (Devfolio edition)](https://winter-of-code-4.devfolio.co/) | Devfolio-hosted | Before mid-October | 14 Oct – 30 Nov 2026 | S–M | |
 | [GirlScript Winter of Contributing (GWOC)](https://github.com/hrugved06/winter-of-contributing) | GirlScript | *(verify)* | 3 months | M | Content and docs focused |
 | [OpenCode](https://opencodeiiita.github.io/) | IIIT Allahabad | *(verify)* | Dec – Jan | S–M | |
