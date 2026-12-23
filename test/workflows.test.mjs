@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { loadWorkflow, compile, fakeGitHub, fakeCore } from './helpers.mjs';
 
-const DIR = new URL('../skills/magnet-bots/templates/workflows/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const DIR = fileURLToPath(new URL('../skills/magnet-bots/templates/workflows/', import.meta.url));
 const files = readdirSync(DIR).filter((f) => f.endsWith('.yml'));
 
 test('every workflow template has a valid github-script body or uses an action', () => {
@@ -23,7 +24,7 @@ test('every workflow template has a valid github-script body or uses an action',
 
 test('copies of the bots in this repo and the examples compile too', () => {
   // The templates get fixed first; copies in .github/ and examples/ can be left behind.
-  const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const ROOT = fileURLToPath(new URL('../', import.meta.url));
   const dirs = [join(ROOT, '.github', 'workflows')];
   for (const ex of readdirSync(join(ROOT, 'examples'), { withFileTypes: true })) {
     if (ex.isDirectory()) dirs.push(join(ROOT, 'examples', ex.name, '.github', 'workflows'));
@@ -49,7 +50,7 @@ test('workflows that run on pull_request_target never check out code', () => {
   }
 });
 
-async function runClaim(body, { issue, assignedOpen = [], association = 'NONE' } = {}) {
+async function runClaim(body, { issue, overrides, assignedOpen = [], association = 'NONE' } = {}) {
   const { script, env } = loadWorkflow(join(DIR, 'magnet-claim.yml'));
   const github = fakeGitHub({
     issues: { 7: issue ?? { state: 'open', labels: [{ name: 'good first issue' }], assignees: [] } },
@@ -59,7 +60,7 @@ async function runClaim(body, { issue, assignedOpen = [], association = 'NONE' }
     repo: { owner: 'o', repo: 'r' },
     payload: { issue: { number: 7 }, comment: { body, user: { login: 'newbie' }, author_association: association } },
   };
-  await compile(script)(github, context, fakeCore(), { env });
+  await compile(script)(github, context, fakeCore(), { env: { ...env, ...overrides } });
   return github.calls.filter((c) => !['issues.get', 'issues.listForRepo'].includes(c.name));
 }
 
@@ -68,6 +69,41 @@ test('claim: natural-language requests get assigned', async () => {
     const calls = await runClaim(body);
     assert.equal(calls[0]?.name, 'issues.addAssignees', `"${body}" was not treated as a claim`);
   }
+});
+
+test('claim: custom replies expand known placeholders and preserve unknown ones', async () => {
+  const overrides = { MSG_ASSIGNED: '¡Hola @{login}! #{number} · {days} días · {login} {unknown} {constructor}' };
+  const calls = await runClaim('/assign', { overrides });
+  assert.equal(calls.at(-1).params.body, '¡Hola @newbie! #7 · 7 días · newbie {unknown} {constructor}');
+  const defaults = await runClaim('/assign');
+  assert.match(defaults.at(-1).params.body, /^Assigned to @newbie\. You have \*\*7 days/);
+});
+
+async function runWelcome(kind, overrides = {}) {
+  const { script, env } = loadWorkflow(join(DIR, 'magnet-welcome.yml'));
+  const github = fakeGitHub({ listForRepo: () => [] });
+  const item = { number: 3, user: { login: 'newbie' } };
+  const context = { repo: { owner: 'o', repo: 'r' }, payload: { [kind]: item } };
+  await compile(script)(github, context, fakeCore(), { env: { ...env, ...overrides } });
+  return github.calls.find((c) => c.name === 'issues.createComment').params.body;
+}
+
+test('welcome: issue and PR messages can be translated independently', async () => {
+  const overrides = {
+    MSG_WELCOME_ISSUE: '¡Hola @{login}!\n{questions}',
+    MSG_WELCOME_PR: 'Gracias por #{number} en {repo}. Revisión en {review_time}.',
+    REVIEW_TIME: '2 días',
+  };
+  assert.equal(await runWelcome('issue', overrides), '¡Hola @newbie!\nhttps://github.com/o/r/discussions');
+  assert.equal(await runWelcome('pull_request', overrides), 'Gracias por #3 en r. Revisión en 2 días.');
+  assert.match(await runWelcome('issue'), /^Thanks for opening your first issue here, @newbie!/);
+  assert.match(await runWelcome('pull_request'), /within 48 hours/);
+});
+
+test('claim: taken replies can mention all current assignees', async () => {
+  const issue = { state: 'open', labels: [], assignees: [{ login: 'ana' }, { login: 'sam' }] };
+  const calls = await runClaim('/assign', { issue, overrides: { MSG_TAKEN: 'Asignado a {assignees}.' } });
+  assert.equal(calls[0].params.body, 'Asignado a @ana, @sam.');
 });
 
 test('claim: unrelated comments and quotes are ignored', async () => {

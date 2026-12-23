@@ -28,6 +28,9 @@ jobs:
           REVIEW_TIME: "48 hours" # promise only what you can keep
           QUESTIONS_URL: "" # Discussions or chat link; defaults to Discussions if enabled
           STAR_ASK: "false" # ask for a star on the first PR (the merge-thanks bot asks after merge instead)
+          # Optional full replies. See references/bots.md for placeholders.
+          MSG_WELCOME_ISSUE: ""
+          MSG_WELCOME_PR: ""
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -49,7 +52,7 @@ jobs:
             const gfi = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee`;
             const ask = questions ? ` Questions are welcome in [Discussions](${questions}).` : '';
 
-            const body = isPR
+            const fallback = isPR
               ? [
                   `Thanks for your first pull request to ${repo}, @${author}! 🎉`,
                   '',
@@ -65,4 +68,9 @@ jobs:
                   `A maintainer will take a look soon.${ask} Want to work on something yourself? Comment \`/assign\` on any [open good first issue](${gfi}).`,
                 ].join('\n');
 
+            const template = isPR ? process.env.MSG_WELCOME_PR : process.env.MSG_WELCOME_ISSUE;
+            const values = { login: author, owner, repo, number: item.number, review_time: process.env.REVIEW_TIME, questions, contributing, gfi };
+            const body = template?.trim()
+              ? template.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? values[key] : token)
+              : fallback;
             await github.rest.issues.createComment({ owner, repo, issue_number: item.number, body: body.trim() });

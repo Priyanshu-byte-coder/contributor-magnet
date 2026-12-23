@@ -9,6 +9,38 @@ Every bot is a single YAML file using `actions/github-script`. Config lives in t
 - **No `${{ }}` inside scripts.** Issue titles, comment bodies and branch names are attacker-controlled. They're read through `context.payload` as data, never pasted into the script source. The repo's tests enforce this.
 - **Maintainer-only decisions** (issue level, program points) are trusted only when `author_association` is OWNER, MEMBER or COLLABORATOR.
 
+## Translating claim and welcome replies
+
+Edit the matching key in the workflow step's `env:` block. Each override replaces a whole comment. Leave a key blank to keep its English default. For example, in `magnet-claim.yml`:
+
+```yaml
+env:
+  MSG_ASSIGNED: "¡Hola @{login}! Tienes {days} días para abrir un PR que incluya `Closes #{number}`."
+  MSG_TAKEN: "Este asunto ya está asignado a {assignees}."
+```
+
+Both workflows support `{login}` (without @), `{owner}`, `{repo}` and `{number}` (without #). Unknown placeholders stay unchanged.
+
+Claim replies also accept `{days}` and `{limit}`. Some replies have extra fields:
+
+| Key | Extra fields |
+| --- | --- |
+| `MSG_ASSIGNED`, `MSG_ALREADY_ASSIGNED`, `MSG_UNASSIGNED`, `MSG_FIRST_TIMERS_ONLY` | None |
+| `MSG_BLOCKED` | `{blocked}` (blocking label) |
+| `MSG_ONLY_LABELS` | `{labels}` (allowed labels) |
+| `MSG_TAKEN` | `{assignees}` (comma-separated @mentions) |
+| `MSG_LIMIT` | `{count}` (open issues) and `{refs}` (issue references) |
+
+In `magnet-welcome.yml`, set `MSG_WELCOME_ISSUE` and `MSG_WELCOME_PR` independently. Both accept `{review_time}` (the configured `REVIEW_TIME`), `{contributing}` (guide URL), `{gfi}` (unassigned good first issues URL) and `{questions}` (questions URL, possibly empty). Translate `REVIEW_TIME` too if you use it. Custom messages include only the text you supply, even when `STAR_ASK` is enabled.
+
+```yaml
+env:
+  REVIEW_TIME: "48 horas"
+  MSG_WELCOME_PR: |
+    ¡Gracias por tu primer PR, @{login}!
+    Lo revisaremos en un plazo de {review_time}. Consulta la [guía]({contributing}).
+```
+
 ## claim
 
 **Lesson:** claim bots that match exact phrases ("assign me") miss most real requests ("I'd love to work on this feature", "can this be assigned to me?"), so contributors wait and maintainers assign by hand. The patterns are now broad, and quoted lines are ignored so a reply quoting "/assign" doesn't trigger it.
