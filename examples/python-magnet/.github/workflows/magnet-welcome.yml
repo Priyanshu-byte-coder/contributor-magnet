@@ -1,0 +1,68 @@
+# contributor-magnet: greet first issues and first pull requests.
+#
+# A first-timer who hears nothing for days rarely comes back. This answers in seconds
+# with what happens next and where to ask.
+#
+# pull_request_target runs this file from the default branch and never checks out PR code,
+# so it is safe for fork PRs. Don't add a checkout step.
+
+name: Welcome first-timers
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    if: ${{ github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' }}
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          REVIEW_TIME: "3 days" # promise only what you can keep; match CONTRIBUTING.md
+          QUESTIONS_URL: "" # Discussions or chat link; defaults to Discussions if enabled
+          STAR_ASK: "false" # ask for a star on the first PR (the merge-thanks bot asks after merge instead)
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const payload = context.payload;
+            const item = payload.pull_request || payload.issue;
+            const author = item.user.login;
+            if (item.user.type === 'Bot') return;
+            if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(item.author_association)) return;
+
+            // First anything (issue or PR) by this person in this repo?
+            const { data: mine } = await github.rest.issues.listForRepo({ owner, repo, creator: author, state: 'all', per_page: 30 });
+            const isPR = Boolean(payload.pull_request);
+            const earlierOfSameKind = mine.filter((i) => i.number !== item.number && Boolean(i.pull_request) === isPR);
+            if (earlierOfSameKind.length) return;
+
+            const { data: meta } = await github.rest.repos.get({ owner, repo });
+            const questions = process.env.QUESTIONS_URL || (meta.has_discussions ? `https://github.com/${owner}/${repo}/discussions` : '');
+            const contributing = `https://github.com/${owner}/${repo}/blob/${meta.default_branch}/CONTRIBUTING.md`;
+            const gfi = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee`;
+            const ask = questions ? ` Questions are welcome in [Discussions](${questions}).` : '';
+
+            const body = isPR
+              ? [
+                  `Thanks for your first pull request to ${repo}, @${author}! 🎉`,
+                  '',
+                  `A maintainer will review it within ${process.env.REVIEW_TIME}. While you wait:`,
+                  '- Make sure the PR links its issue (`Closes #123`) and the checks pass. First-time contributors\' CI runs may need a maintainer to approve them, so don\'t worry if they show "waiting".',
+                  '- Add screenshots if anything visible changed.',
+                  `- The [contributing guide](${contributing}) covers what reviewers look for.${ask}`,
+                  process.env.STAR_ASK === 'true' ? `\nIf you like the project, a ⭐ helps more people find it.` : '',
+                ].join('\n')
+              : [
+                  `Thanks for opening your first issue here, @${author}!`,
+                  '',
+                  `A maintainer will take a look soon.${ask} Want to work on something yourself? Comment \`/assign\` on any [open good first issue](${gfi}).`,
+                ].join('\n');
+
+            await github.rest.issues.createComment({ owner, repo, issue_number: item.number, body: body.trim() });
