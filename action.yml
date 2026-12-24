@@ -1,0 +1,81 @@
+name: Contributor Magnet audit
+description: Compare offline contributor-readiness scores and update a pull request comment.
+inputs:
+  mode:
+    description: 'audit on pull_request, then read and comment in separate workflow_run jobs'
+    default: audit
+  summary:
+    description: Validated JSON output from the read job, required in comment mode
+    default: ''
+outputs:
+  summary:
+    description: Compact validated scores for the comment job
+    value: ${{ steps.read.outputs.summary }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      if: inputs.mode == 'audit'
+      with:
+        node-version: '22'
+        package-manager-cache: false
+
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      if: inputs.mode == 'audit'
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: magnet-base
+        persist-credentials: false
+
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      if: inputs.mode == 'audit'
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: magnet-head
+        persist-credentials: false
+
+    - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+      if: inputs.mode == 'audit'
+      env:
+        ROOT: ${{ github.action_path }}
+        REPORT: ${{ runner.temp }}/magnet-report
+      with:
+        script: |
+          const { audit } = require(process.env.ROOT + '/action.mjs');
+          audit(context.payload.pull_request, 'magnet-base', 'magnet-head', process.env.REPORT);
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      if: inputs.mode == 'audit'
+      with:
+        name: magnet-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/magnet-report/scores.json
+        if-no-files-found: error
+
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      if: inputs.mode == 'read'
+      with:
+        name: magnet-${{ github.event.workflow_run.run_attempt }}
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/magnet-input
+
+    - id: read
+      if: inputs.mode == 'read'
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+      env:
+        ROOT: ${{ github.action_path }}
+        REPORT: ${{ runner.temp }}/magnet-input
+      with:
+        script: |
+          const { readSummary } = require(process.env.ROOT + '/action.mjs');
+          core.setOutput('summary', JSON.stringify(readSummary(process.env.REPORT)));
+
+    - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+      if: inputs.mode == 'comment'
+      env:
+        ROOT: ${{ github.action_path }}
+        SUMMARY: ${{ inputs.summary }}
+      with:
+        script: |
+          const { publish } = require(process.env.ROOT + '/action.mjs');
+          await publish(github, context.repo, context.payload.workflow_run, JSON.parse(process.env.SUMMARY));
