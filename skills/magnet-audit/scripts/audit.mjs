@@ -20,6 +20,14 @@ import { renderCard, badgeMarkdown } from './card.mjs';
 const { median, hours, MAINTAINER, GFI, HELP } = _internal;
 const DAY = 864e5;
 
+const USAGE = 'Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label] [--offline] [--json] [--sample N] [--theme dark|light]';
+
+function usageError(message) {
+  console.error(message);
+  console.error(USAGE);
+  process.exit(2);
+}
+
 function parseArgs(argv) {
   const args = { path: null, repo: null, name: null, out: 'magnet-report', offline: false, json: false, sample: null, theme: 'dark' };
   for (let i = 0; i < argv.length; i++) {
@@ -30,9 +38,13 @@ function parseArgs(argv) {
     else if (a === '--offline') args.offline = true;
     else if (a === '--json') args.json = true;
     else if (a === '--sample') args.sample = Number(argv[++i]);
-    else if (a === '--theme') args.theme = argv[++i];
+    else if (a === '--theme') {
+      args.theme = argv[++i];
+      if (!['dark', 'light'].includes(args.theme)) usageError('--theme must be dark or light');
+    }
     else if (a === '-h' || a === '--help') args.help = true;
-    else if (!a.startsWith('--')) args.path = a;
+    else if (a.startsWith('--')) usageError(`Unknown argument: ${a}`);
+    else args.path = a;
   }
   return args;
 }
@@ -151,7 +163,7 @@ function markdownReport({ name, report, badge, mode }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label] [--offline] [--json] [--sample N] [--theme dark|light]');
+    console.log(USAGE);
     return;
   }
 

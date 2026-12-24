@@ -11,10 +11,19 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
+const USAGE = "Usage:\n  node pr-queue.mjs [--repo owner/name] [--json] [--out file]";
 const args = process.argv.slice(2);
 if (args.includes('-h') || args.includes('--help')) {
-  console.log("Usage:\n  node pr-queue.mjs [--repo owner/name] [--json] [--out file]");
+  console.log(USAGE);
   process.exit(0);
+}
+const OPTIONS = new Set(['--repo', '--out', '--json']);
+for (const arg of args) {
+  if (arg.startsWith('--') && !OPTIONS.has(arg)) {
+    console.error(`Unknown argument: ${arg}`);
+    console.error(USAGE);
+    process.exit(2);
+  }
 }
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 const out = opt('--out');

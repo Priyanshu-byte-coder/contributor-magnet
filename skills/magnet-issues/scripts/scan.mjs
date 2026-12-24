@@ -11,10 +11,19 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, relative, resolve, sep } from 'node:path';
 
+const USAGE = "Usage:\n  node scan.mjs [path] [--out leads.json] [--limit 40]";
 const args = process.argv.slice(2);
 if (args.includes('-h') || args.includes('--help')) {
-  console.log("Usage:\n  node scan.mjs [path] [--out leads.json] [--limit 40]");
+  console.log(USAGE);
   process.exit(0);
+}
+const OPTIONS = new Set(['--out', '--limit']);
+for (const arg of args) {
+  if (arg.startsWith('--') && !OPTIONS.has(arg)) {
+    console.error(`Unknown argument: ${arg}`);
+    console.error(USAGE);
+    process.exit(2);
+  }
 }
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 const root = resolve(args.find((a, i) => !a.startsWith('--') && !['--out', '--limit'].includes(args[i - 1])) || '.');

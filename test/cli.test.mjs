@@ -38,3 +38,21 @@ test('cli: a bare path audits offline and writes the report', () => {
   const report = JSON.parse(readFileSync(join(out, 'report.json'), 'utf8'));
   assert.equal(typeof report.score, 'number');
 });
+
+test('read-only commands reject unknown flags before doing any work', () => {
+  for (const command of ['audit', 'scan', 'pr-queue']) {
+    const result = run(command, '--offlin');
+    assert.equal(result.status, 2, command);
+    assert.match(result.stderr, /Unknown argument: --offlin/);
+    assert.match(result.stderr, /Usage:/);
+  }
+});
+
+test('audit rejects a missing or unsupported theme', () => {
+  for (const values of [[], ['purple']]) {
+    const result = run('audit', '--theme', ...values);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /--theme must be dark or light/);
+    assert.match(result.stderr, /Usage:/);
+  }
+});
