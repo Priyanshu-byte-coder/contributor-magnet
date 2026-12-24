@@ -35,6 +35,7 @@ Node 18+, no install. It uses `GITHUB_TOKEN`, `GH_TOKEN` or `gh auth token` if p
    - **Look-alike labels** (`label-names`): `good-first-issue` hides the repo from GitHub's good-first-issue discovery. `magnet-setup`'s label script renames them.
    - **Slow first response**: no amount of setup fixes this. Suggest a review rhythm (see `magnet-review`) and promise only the response time the maintainer can keep.
 4. Offer the badge (it's in `report.md` and the console output) and the card. The card is 1200x630, the size of a social preview, so it works in a launch post or a before/after tweet.
+5. To score every pull request, offer the GitHub Action (`Priyanshu-byte-coder/contributor-magnet@v1`). Setup is in the README's "Audit pull requests" section. Its comment is informational: never use it to gate merges.
 
 ## What each check means
 
