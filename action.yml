@@ -1,5 +1,8 @@
 name: Contributor Magnet audit
 description: Compare offline contributor-readiness scores and update a pull request comment.
+branding:
+  icon: user-plus
+  color: purple
 inputs:
   mode:
     description: 'audit on pull_request, then read and comment in separate workflow_run jobs'
