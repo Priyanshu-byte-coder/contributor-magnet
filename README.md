@@ -164,6 +164,65 @@ contributor-magnet packages the fixes so your agent can apply them to any projec
 
 A score from file checks alone says "(files only)" on the badge.
 
+## Audit pull requests
+
+Add both workflows to your default branch. The [composite action](action.yml) checks out the exact base and head revisions into separate directories and runs the offline audit with Node 22. It shows the total out of 100 and raw point changes for each measured category in one bot comment. GitHub-only checks are excluded.
+
+Save as `.github/workflows/magnet-audit.yml`:
+
+```yaml
+name: Magnet audit
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Priyanshu-byte-coder/contributor-magnet@main
+```
+
+Save as `.github/workflows/magnet-comment.yml`:
+
+```yaml
+name: Magnet comment
+on:
+  workflow_run:
+    workflows: [Magnet audit]
+    types: [completed]
+permissions: {}
+jobs:
+  read:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.path == '.github/workflows/magnet-audit.yml'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      summary: ${{ steps.scores.outputs.summary }}
+    steps:
+      - id: scores
+        uses: Priyanshu-byte-coder/contributor-magnet@main
+        with:
+          mode: read
+
+  comment:
+    needs: read
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: magnet-comment-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+    steps:
+      - uses: Priyanshu-byte-coder/contributor-magnet@main
+        with:
+          mode: comment
+          summary: ${{ needs.read.outputs.summary }}
+```
+
+Keep the workflow name and path in sync with the trigger and guard. The [workflow_run event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) can grant write access after a read-only run. Keep artifact download and validation in the read-only job on a separate runner. Never check out PR code in the comment job. For production, pin actions to reviewed commit SHAs.
+
+The writer checks the open PR's head repository, branch and revision against the triggering run and checks the base revision before posting. If the base has moved, rerun the audit on an updated PR. Treat scores as feedback only. A PR can alter its own audit workflow.
+
 ## FAQ
 
 **Will it post things on GitHub without asking?** No. Labels, issues, comments and merges go through a dry run first, and changes to your repo go on a branch. The bots only run after you merge them.
