@@ -23,7 +23,7 @@ export function audit(pr, base, head, dir) {
     }));
   }
   const scores = validate({
-    number: pr.number, baseSha: pr.base.sha, headSha: pr.head.sha,
+    baseSha: pr.base.sha, headSha: pr.head.sha,
     base: measure(base, 'base'), head: measure(head, 'head'),
   });
   writeFileSync(join(dir, 'scores.json'), JSON.stringify(scores));
@@ -31,9 +31,9 @@ export function audit(pr, base, head, dir) {
 
 // Rebuild the summary from allowlisted keys at both sides of the job boundary.
 export function validate(data) {
-  const { number, baseSha, headSha } = data;
+  const { baseSha, headSha } = data;
   const sha = (s) => typeof s === 'string' && /^[0-9a-f]{40}$/.test(s);
-  if (!Number.isSafeInteger(number) || number < 1 || !sha(baseSha) || !sha(headSha)) {
+  if (!sha(baseSha) || !sha(headSha)) {
     throw new Error('Invalid pull request metadata');
   }
   function points(side) {
@@ -43,7 +43,7 @@ export function validate(data) {
       return [id, n];
     }));
   }
-  return { number, baseSha, headSha, base: points(data.base), head: points(data.head) };
+  return { baseSha, headSha, base: points(data.base), head: points(data.head) };
 }
 
 export function readSummary(dir) {
@@ -72,20 +72,35 @@ export function render({ base, head }) {
   ].join('\n');
 }
 
+function matchesHead(pr, run) {
+  return pr.state === 'open' && pr.head.sha === run.head_sha &&
+    pr.head.repo?.id === run.head_repository.id && pr.head.ref === run.head_branch;
+}
+
 export async function publish(github, repo, run, data) {
   if (run.event !== 'pull_request' || run.conclusion !== 'success') return;
   const scores = validate(data);
-  const { number, baseSha, headSha } = scores;
-  if (run.head_sha !== headSha) return;
-  // Fork runs can have an empty pull_requests array. Always verify the live PR too.
-  if (run.pull_requests?.length && !run.pull_requests.some((p) => p.number === number)) return;
+  if (run.head_sha !== scores.headSha || !run.head_repository?.id || !run.head_branch) return;
   const { issues, pulls } = github.rest;
-  const { data: pr } = await pulls.get({ ...repo, pull_number: number });
-  if (pr.state !== 'open' || pr.base.sha !== baseSha || pr.head.sha !== headSha ||
-      !pr.head.repo || pr.head.repo.id !== run.head_repository?.id || pr.head.ref !== run.head_branch) return;
 
+  // Only GitHub selects the target. Fork runs often omit the associated PRs.
+  let candidates = run.pull_requests;
+  if (!candidates?.length) {
+    const owner = run.head_repository.owner?.login;
+    if (!owner) return;
+    const open = await github.paginate(pulls.list, {
+      ...repo, state: 'open', head: owner + ':' + run.head_branch, per_page: 100,
+    });
+    candidates = open.filter((pr) => matchesHead(pr, run));
+  }
+  if (candidates.length !== 1) return;
+  const { number } = candidates[0];
   const target = { ...repo, issue_number: number };
   const comments = await github.paginate(issues.listComments, { ...target, per_page: 100 });
+
+  // A new push can arrive while we page through comments.
+  const { data: pr } = await pulls.get({ ...repo, pull_number: number });
+  if (!matchesHead(pr, run) || pr.base.sha !== scores.baseSha) return;
   const previous = comments.find((c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker));
   const body = render(scores);
   if (previous) await issues.updateComment({ ...repo, comment_id: previous.id, body });

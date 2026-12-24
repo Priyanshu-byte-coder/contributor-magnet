@@ -179,7 +179,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: Priyanshu-byte-coder/contributor-magnet@main
+      - uses: Priyanshu-byte-coder/contributor-magnet@v1
 ```
 
 Save as `.github/workflows/magnet-comment.yml`:
@@ -201,7 +201,7 @@ jobs:
       summary: ${{ steps.scores.outputs.summary }}
     steps:
       - id: scores
-        uses: Priyanshu-byte-coder/contributor-magnet@main
+        uses: Priyanshu-byte-coder/contributor-magnet@v1
         with:
           mode: read
 
@@ -213,7 +213,7 @@ jobs:
     concurrency:
       group: magnet-comment-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
     steps:
-      - uses: Priyanshu-byte-coder/contributor-magnet@main
+      - uses: Priyanshu-byte-coder/contributor-magnet@v1
         with:
           mode: comment
           summary: ${{ needs.read.outputs.summary }}
@@ -221,7 +221,9 @@ jobs:
 
 Keep the workflow name and path in sync with the trigger and guard. The [workflow_run event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) can grant write access after a read-only run. Keep artifact download and validation in the read-only job on a separate runner. Never check out PR code in the comment job. For production, pin actions to reviewed commit SHAs.
 
-The writer checks the open PR's head repository, branch and revision against the triggering run and checks the base revision before posting. If the base has moved, rerun the audit on an updated PR. Treat scores as feedback only. A PR can alter its own audit workflow.
+For fork runs with no linked PR, the writer looks for a single open PR matching the run's head repository, branch and commit. It rechecks the live head and base before posting. If either has moved, run a fresh audit on the updated PR.
+
+**Never use this score to gate merges.** A PR can change its own read-only workflow and fabricate a valid-looking score. The comment is informational only.
 
 ## FAQ
 

@@ -8,7 +8,7 @@ import { audit, validate, render, publish, readSummary } from '../action.mjs';
 
 const sha = 'a'.repeat(40);
 const pr = { number: 7, state: 'open', base: { sha }, head: { sha, ref: 'feature', repo: { id: 42 } } };
-const run = { event: 'pull_request', conclusion: 'success', head_sha: sha, head_branch: 'feature', head_repository: { id: 42 } };
+const run = { event: 'pull_request', conclusion: 'success', head_sha: sha, head_branch: 'feature', head_repository: { id: 42, owner: { login: 'fork' } }, pull_requests: [{ number: 7 }] };
 const repo = { owner: 'o', repo: 'r' };
 
 function examples() {
@@ -34,13 +34,13 @@ test('action: reject malformed scores, ignore extra artifact text', () => {
   for (const value of [-1, 999, 0.5, '10', null]) {
     assert.throws(() => validate({ ...scores, head: { ...scores.head, docs: value } }));
   }
-  for (const bad of [{ number: '../1' }, { baseSha: 'oops' }, { head: {} }]) {
+  for (const bad of [{ baseSha: 'oops' }, { head: {} }]) {
     assert.throws(() => validate({ ...scores, ...bad }));
   }
-  assert.deepEqual(validate({ ...scores, title: '@everyone' }), scores);
+  assert.deepEqual(validate({ ...scores, title: '@everyone', number: 999 }), scores);
 });
 
-function client(pull = pr) {
+function client(pull = pr, candidates = [pull]) {
   const writes = [];
   const comments = [];
   const issues = {
@@ -48,8 +48,25 @@ function client(pull = pr) {
     createComment: (params) => writes.push(params),
     updateComment: (params) => writes.push(params),
   };
-  const github = { rest: { issues, pulls: { get: async () => ({ data: pull }) } },
-    paginate: async () => comments };
+  const pulls = {
+    list() {},
+    get: async ({ pull_number }) => {
+      assert.equal(pull_number, pull.number);
+      return { data: pull };
+    },
+  };
+  const github = {
+    rest: { issues, pulls },
+    paginate: async (method, params) => {
+      if (method === pulls.list) {
+        assert.equal(params.state, 'open');
+        assert.equal(params.head, 'fork:feature');
+        return candidates;
+      }
+      assert.equal(method, issues.listComments);
+      return comments;
+    },
+  };
   return { github, comments, writes };
 }
 
@@ -67,10 +84,35 @@ test('action: create once, then edit only our own marked comment', async () => {
   assert.match(writes[1].body, /6\/100 \(0\)/);
 });
 
+const forkRun = { ...run, pull_requests: [] };
+
+test('action: resolve a fork PR from the run even when the artifact names another PR', async () => {
+  const unrelated = [
+    { ...pr, number: 8, head: { ...pr.head, repo: { id: 9 } } },
+    { ...pr, number: 9, head: { ...pr.head, ref: 'other' } },
+    { ...pr, number: 10, head: { ...pr.head, sha: 'b'.repeat(40) } },
+  ];
+  const { github, writes } = client(pr, [...unrelated, pr]);
+  await publish(github, repo, forkRun, { ...scores, number: 8 });
+  assert.equal(writes[0].issue_number, 7);
+});
+
+test('action: skip missing or ambiguous fork matches and heads that moved after lookup', async () => {
+  for (const candidates of [[], [pr, { ...pr, number: 8 }]]) {
+    const { github, writes } = client(pr, candidates);
+    await publish(github, repo, forkRun, scores);
+    assert.deepEqual(writes, []);
+  }
+  const moved = { ...pr, head: { ...pr.head, sha: 'b'.repeat(40) } };
+  const { github, writes } = client(moved, [pr]);
+  await publish(github, repo, forkRun, scores);
+  assert.deepEqual(writes, []);
+});
+
 test('action: skip stale, closed, unrelated or failed runs', async () => {
   for (const change of [{ head_sha: 'b'.repeat(40) }, { head_branch: 'different' },
     { head_repository: { id: 5 } }, { event: 'push' }, { conclusion: 'failure' },
-    { pull_requests: [{ number: 8 }] }]) {
+    { pull_requests: [{ number: 7 }, { number: 8 }] }]) {
     const { github, writes } = client();
     await publish(github, repo, { ...run, ...change }, scores);
     assert.deepEqual(writes, []);
