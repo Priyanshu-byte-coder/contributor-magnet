@@ -96,6 +96,9 @@ test('action: reject oversized and non-JSON artifacts before publishing', () => 
 
 test('action: scripts compile without interpolating event data and checkouts drop credentials', () => {
   const yaml = readFileSync(new URL('../action.yml', import.meta.url), 'utf8');
+  for (const [, ref] of yaml.matchAll(/uses: actions\/[^@]+@(\S+)/g)) {
+    assert.match(ref, /^[0-9a-f]{40}$/, 'pin nested actions to a commit');
+  }
   const scripts = extractScripts(yaml);
   assert.equal(scripts.length, 3);
   for (const script of scripts) {
