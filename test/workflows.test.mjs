@@ -154,7 +154,10 @@ test('idle: translated reminders keep the marker and are sent only once', async 
   const body = await runIdle(since, overrides);
   const marker = `<!-- magnet:remind ana ${since} -->\n`;
   assert.equal(body, marker + 'Hola @ana, quedan 2 días para #7. {unknown}');
-  assert.equal(await runIdle(since, overrides, [{ body }]), undefined);
+  const bot = { login: 'github-actions[bot]' };
+  assert.equal(await runIdle(since, overrides, [{ body, user: bot }]), undefined);
+  assert.equal(await runIdle(since, overrides, [{ body, user: { login: 'someone' } }]), body);
+  assert.equal(await runIdle(since, overrides, [{ body: 'Quoted: ' + body, user: bot }]), body);
   assert.ok((await runIdle(since, { MSG_REMINDER: '  ' })).startsWith(marker + "Hey @ana, how's this going?"));
 });
 

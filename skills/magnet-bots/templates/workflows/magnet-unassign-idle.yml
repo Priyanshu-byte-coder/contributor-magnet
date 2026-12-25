@@ -104,7 +104,8 @@ jobs:
                   ? template.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? values[key] : token)
                   : fallback;
                 const reminder = `<!-- magnet:remind ${login} ${since} -->`;
-                const reminded = comments.some((c) => (c.body || '').includes(reminder));
+                const reminded = comments.some((c) =>
+                  c.user?.login === 'github-actions[bot]' && c.body?.startsWith(reminder));
 
                 if (idleDays >= LIMIT) {
                   core.info(`#${issue.number}: unassign ${login} (${idleDays.toFixed(1)} days idle)`);
