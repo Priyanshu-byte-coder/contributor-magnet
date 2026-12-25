@@ -24,6 +24,9 @@ jobs:
         env:
           STAR_ASK: "true"
           SKIP_TEAM: "true" # don't thank maintainers for their own PRs
+          # Optional full replies. See references/bots.md for placeholders.
+          MSG_THANKS_FIRST: ""
+          MSG_THANKS: ""
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -60,4 +63,9 @@ jobs:
             if (process.env.STAR_ASK === 'true' && first && !starred) {
               lines.push('', `If you enjoyed working on ${repo}, a ⭐ on the repo helps other developers find it.`);
             }
-            await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body: lines.join('\n') });
+            const template = first ? process.env.MSG_THANKS_FIRST : process.env.MSG_THANKS;
+            const values = { login: author, owner, repo, number: pr.number, count, gfi, hw };
+            const body = template?.trim()
+              ? template.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? values[key] : token)
+              : lines.join('\n');
+            await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
