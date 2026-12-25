@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - run: npm run lint
       - run: npm test
 
   # The scripts promise Node 18+. The test runner needs 22 (test globs), so 18 gets a smoke run.

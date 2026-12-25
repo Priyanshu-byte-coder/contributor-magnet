@@ -16,7 +16,7 @@ Closes #<!-- issue number; please get assigned (comment /assign on the issue) be
 ## Checklist
 
 - [ ] I was assigned to the linked issue before I started
-- [ ] Lint and tests pass locally (`npm test`)
+- [ ] Lint and tests pass locally (`npm run lint && npm test`)
 - [ ] Tests added or updated where it makes sense
 - [ ] I can explain every line of this change (AI tools are fine; see the [AI policy](https://github.com/Priyanshu-byte-coder/contributor-magnet/blob/main/CONTRIBUTING.md#ai-policy))
 
