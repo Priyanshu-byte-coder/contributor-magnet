@@ -34,6 +34,9 @@ jobs:
           EXEMPT_LABELS: "pinned,in progress,blocked"
           ASSIGNED_LABEL: "" # removed on unassign if you use one with magnet-claim.yml
           DRY_RUN: "false" # "true" logs what would happen without touching issues
+          # Optional full replies. See references/bots.md for placeholders.
+          MSG_REMINDER: ""
+          MSG_UNASSIGNED_IDLE: ""
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -96,6 +99,10 @@ jobs:
                 const clock = Math.max(since, ...lastWord);
                 const idleDays = (now - clock) / DAY;
 
+                const values = { login, owner, repo, number: issue.number, days: LIMIT };
+                const message = (template, fallback) => template?.trim()
+                  ? template.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? values[key] : token)
+                  : fallback;
                 const reminder = `<!-- magnet:remind ${login} ${since} -->`;
                 const reminded = comments.some((c) => (c.body || '').includes(reminder));
 
@@ -108,14 +115,15 @@ jobs:
                   }
                   await github.rest.issues.createComment({
                     owner, repo, issue_number: issue.number,
-                    body: `@${login} it's been ${LIMIT} days without a PR or an update, so I've unassigned you to let someone else pick this up. No problem at all, and if you're still working on it, comment here and ask to be assigned again.`,
+                    body: message(process.env.MSG_UNASSIGNED_IDLE, `@${login} it's been ${LIMIT} days without a PR or an update, so I've unassigned you to let someone else pick this up. No problem at all, and if you're still working on it, comment here and ask to be assigned again.`),
                   });
                 } else if (REMIND && idleDays >= REMIND && !reminded) {
                   core.info(`#${issue.number}: remind ${login}`);
                   if (DRY) continue;
+                  values.remaining = Math.ceil(LIMIT - idleDays);
                   await github.rest.issues.createComment({
                     owner, repo, issue_number: issue.number,
-                    body: `${reminder}\nHey @${login}, how's this going? If you're stuck, ask here and we'll help. Without a PR or an update in ${Math.ceil(LIMIT - idleDays)} more day(s), the issue opens up for others. Opening a draft PR early is a great way to get feedback.`,
+                    body: reminder + '\n' + message(process.env.MSG_REMINDER, `Hey @${login}, how's this going? If you're stuck, ask here and we'll help. Without a PR or an update in ${values.remaining} more day(s), the issue opens up for others. Opening a draft PR early is a great way to get feedback.`),
                   });
                 }
               }

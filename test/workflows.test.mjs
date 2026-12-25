@@ -132,6 +132,63 @@ test('claim: taken issues and the cap are respected', async () => {
   assert.equal(maintainer[0].name, 'issues.addAssignees');
 });
 
+async function runIdle(since, overrides = {}, comments = []) {
+  const { script, env } = loadWorkflow(join(DIR, 'magnet-unassign-idle.yml'));
+  const assignee = { login: 'ana' };
+  const issue = { number: 7, labels: [], assignees: [assignee] };
+  const github = fakeGitHub({ listForRepo: () => [issue], comments });
+  const paginate = github.paginate;
+  github.paginate = async (route, params) => {
+    if (typeof route === 'string' && route.endsWith('/events')) {
+      return [{ event: 'assigned', assignee, created_at: new Date(since).toISOString() }];
+    }
+    return paginate(route, params);
+  };
+  await compile(script)(github, { repo: { owner: 'o', repo: 'r' } }, fakeCore(), { env: { ...env, ...overrides } });
+  return github.calls.find((c) => c.name === 'issues.createComment')?.params.body;
+}
+
+test('idle: translated reminders keep the marker and are sent only once', async () => {
+  const since = Date.now() - 5.5 * 864e5;
+  const overrides = { MSG_REMINDER: 'Hola @{login}, quedan {remaining} días para #{number}. {unknown}' };
+  const body = await runIdle(since, overrides);
+  const marker = `<!-- magnet:remind ana ${since} -->\n`;
+  assert.equal(body, marker + 'Hola @ana, quedan 2 días para #7. {unknown}');
+  assert.equal(await runIdle(since, overrides, [{ body }]), undefined);
+  assert.ok((await runIdle(since, { MSG_REMINDER: '  ' })).startsWith(marker + "Hey @ana, how's this going?"));
+});
+
+test('idle: unassignment uses the configured limit and falls back to English', async () => {
+  const since = Date.now() - 10 * 864e5;
+  const overrides = { DAYS_LIMIT: '9', MSG_UNASSIGNED_IDLE: '@{login}: {days} días sin actividad en {owner}/{repo}.' };
+  assert.equal(await runIdle(since, overrides), '@ana: 9 días sin actividad en o/r.');
+  assert.match(await runIdle(since), /^@ana it's been 7 days without a PR or an update/);
+});
+
+async function runThanks(count, overrides = {}) {
+  const { script, env } = loadWorkflow(join(DIR, 'magnet-merged-thanks.yml'));
+  const github = fakeGitHub({ search: () => ({ total_count: count }) });
+  const pr = { number: 8, user: { login: 'ana' }, merged: true };
+  const context = { repo: { owner: 'o', repo: 'r' }, payload: { pull_request: pr } };
+  await compile(script)(github, context, fakeCore(), { env: { ...env, ...overrides } });
+  return github.calls.find((c) => c.name === 'issues.createComment').params.body;
+}
+
+test('merged-thanks: first and returning contributors can get different translations', async () => {
+  const overrides = {
+    MSG_THANKS_FIRST: '¡Gracias @{login}!\n{owner}/{repo} #{number}',
+    MSG_THANKS: '@{login}: {count} PRs. {login} {constructor}',
+  };
+  assert.equal(await runThanks(1, overrides), '¡Gracias @ana!\no/r #8');
+  assert.equal(await runThanks(3, overrides), '@ana: 3 PRs. ana {constructor}');
+  const links = await runThanks(1, { MSG_THANKS_FIRST: '{gfi}\n{hw}' });
+  assert.match(links, /good\+first\+issue.*\n.*help\+wanted/);
+  const first = await runThanks(1, { MSG_THANKS_FIRST: '  ' });
+  assert.match(first, /^🎉 Merged! Congratulations on your first contribution to r, @ana\./);
+  assert.match(first, /a ⭐ on the repo/);
+  assert.match(await runThanks(3), /^Merged, thanks @ana! That's 3 merged PRs here\./);
+});
+
 test('duplicates: flags a near-identical title and never closes', async () => {
   const { script, env } = loadWorkflow(join(DIR, 'magnet-duplicates.yml'));
   const github = fakeGitHub({
