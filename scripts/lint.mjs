@@ -2,10 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-function checkDirectory(dir) {
+function checkDirectory(dir, recursive = true) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
+    if (recursive && entry.isDirectory()) {
       checkDirectory(path);
     } else if (entry.isFile() && entry.name.endsWith('.mjs')) {
       const result = spawnSync(process.execPath, ['--check', path], { stdio: 'inherit' });
@@ -15,4 +15,5 @@ function checkDirectory(dir) {
   }
 }
 
-for (const dir of ['bin', 'skills', 'test']) checkDirectory(dir);
+checkDirectory('.', false);
+for (const dir of ['bin', 'scripts', 'skills', 'test']) checkDirectory(dir);
