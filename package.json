@@ -7,6 +7,7 @@
   "files": ["bin/", "skills/", "LICENSE", "README.md"],
   "engines": { "node": ">=18" },
   "scripts": {
+    "lint": "node scripts/lint.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "audit": "node skills/magnet-audit/scripts/audit.mjs"
   },

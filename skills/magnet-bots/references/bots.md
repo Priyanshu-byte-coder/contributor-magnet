@@ -9,7 +9,7 @@ Every bot is a single YAML file using `actions/github-script`. Config lives in t
 - **No `${{ }}` inside scripts.** Issue titles, comment bodies and branch names are attacker-controlled. They're read through `context.payload` as data, never pasted into the script source. The repo's tests enforce this.
 - **Maintainer-only decisions** (issue level, program points) are trusted only when `author_association` is OWNER, MEMBER or COLLABORATOR.
 
-## Translating claim and welcome replies
+## Translating bot replies
 
 Edit the matching key in the workflow step's `env:` block. Each override replaces a whole comment. Leave a key blank to keep its English default. For example, in `magnet-claim.yml`:
 
@@ -19,7 +19,7 @@ env:
   MSG_TAKEN: "Este asunto ya está asignado a {assignees}."
 ```
 
-Both workflows support `{login}` (without @), `{owner}`, `{repo}` and `{number}` (without #). Unknown placeholders stay unchanged.
+All four workflows support `{login}` (without @), `{owner}`, `{repo}` and `{number}` (without #). Unknown placeholders stay unchanged.
 
 Claim replies also accept `{days}` and `{limit}`. Some replies have extra fields:
 
@@ -39,6 +39,22 @@ env:
   MSG_WELCOME_PR: |
     ¡Gracias por tu primer PR, @{login}!
     Lo revisaremos en un plazo de {review_time}. Consulta la [guía]({contributing}).
+```
+
+In `magnet-unassign-idle.yml`, use `{days}` for the configured inactivity limit. Reminders also have `{remaining}`, the days left rounded up. The bot adds its hidden reminder marker automatically so it can skip repeat reminders.
+
+```yaml
+env:
+  MSG_REMINDER: "Hola @{login}, quedan {remaining} días para actualizar #{number}."
+  MSG_UNASSIGNED_IDLE: "@{login}, hemos liberado #{number} tras {days} días sin actividad."
+```
+
+In `magnet-merged-thanks.yml`, set `MSG_THANKS_FIRST` for a first merge and `MSG_THANKS` for later merges. Both support `{count}` (merged PRs), `{gfi}` (unassigned good first issues URL) and `{hw}` (unassigned help wanted issues URL). A custom first-merge message replaces the entire comment, including the optional star request.
+
+```yaml
+env:
+  MSG_THANKS_FIRST: "¡Gracias por tu primer PR, @{login}! [Más ideas]({gfi})"
+  MSG_THANKS: "¡Gracias @{login}! Ya llevas {count} PRs en {repo}. [Ayuda solicitada]({hw})"
 ```
 
 ## claim
