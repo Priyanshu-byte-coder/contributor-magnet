@@ -43,6 +43,31 @@ test('copies of the bots in this repo and the examples compile too', () => {
   assert.ok(checked >= 10, `only ${checked} copies found`);
 });
 
+test('copies of the bots run the same script as their template and have every setting', () => {
+  // Copies are tuned per repo, so env values may differ. The script may not, and a setting the
+  // template gained (like the MSG_* replies) must reach every copy.
+  const ROOT = fileURLToPath(new URL('../', import.meta.url));
+  const dirs = [join(ROOT, '.github', 'workflows')];
+  for (const ex of readdirSync(join(ROOT, 'examples'), { withFileTypes: true })) {
+    if (ex.isDirectory()) dirs.push(join(ROOT, 'examples', ex.name, '.github', 'workflows'));
+  }
+  let checked = 0;
+  for (const dir of dirs) {
+    let names = [];
+    try { names = readdirSync(dir); } catch { continue; }
+    for (const f of names.filter((n) => files.includes(n))) {
+      const copy = loadWorkflow(join(dir, f));
+      const template = loadWorkflow(join(DIR, f));
+      const where = join(dir, f).slice(ROOT.length);
+      assert.equal(copy.script, template.script, `${where}: script differs from skills/magnet-bots/templates/workflows/${f}`);
+      const missing = Object.keys(template.env).filter((key) => !(key in copy.env));
+      assert.deepEqual(missing, [], `${where}: missing env keys from its template`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 10, `only ${checked} copies compared`);
+});
+
 test('workflows that run on pull_request_target never check out code', () => {
   for (const f of files) {
     const { text } = loadWorkflow(join(DIR, f));
