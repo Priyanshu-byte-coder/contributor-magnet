@@ -16,6 +16,7 @@ const COMMANDS = {
   'file-issues': ['magnet-issues/scripts/file-issues.mjs', 'File issues from a JSON list'],
   'pr-queue': ['magnet-review/scripts/pr-queue.mjs', 'Open PRs sorted by what to review first'],
   'merge-chain': ['magnet-review/scripts/merge-chain.mjs', 'Update, wait for CI and merge PRs in order'],
+  calendar: ['magnet-programs/scripts/calendar.mjs', 'Rebuild or check the program calendar (programs.ics, programs.md)'],
 };
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
