@@ -31,7 +31,7 @@ You need Node 22 for the test runner (the scripts themselves run on Node 18+). T
 ```bash
 git clone https://github.com/<your-username>/contributor-magnet.git
 cd contributor-magnet
-npm test
+npm run lint && npm test
 ```
 
 Try the audit on the examples or any public repo:
@@ -63,7 +63,7 @@ No environment variables are needed. Scripts that write to GitHub (`labels.mjs`,
 ## What reviewers look for
 
 - It solves the linked issue and nothing else.
-- `npm test` passes, and new behaviour has a test that fails without the change.
+- `npm run lint` and `npm test` pass, and new behaviour has a test that fails without the change.
 - Code reads like the code around it.
 - You can explain every line.
 

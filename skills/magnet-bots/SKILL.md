@@ -43,6 +43,7 @@ Eleven small workflows, each one a job maintainers otherwise do by hand for ever
    - `DAYS_LIMIT`: 7 is the norm. Larger issues can carry a `pinned` or `in progress` label to be exempt.
    - `AREAS` in pr-labels: path globs for the repo's real layout.
    - `REVIEW_TIME` in welcome: only what the maintainer can keep.
+   - `MSG_*` keys in claim, welcome, unassign-idle and merged-thanks: replace a reply, for example in the community's language. Blank keeps the English default. Placeholders are in [references/bots.md](references/bots.md).
 4. **Labels the bots use** must exist (`waiting on author`, `possible duplicate`, `first-time contributor`, `size: *`, `shoutout`). `magnet-setup`'s label script creates them.
 5. **Public repo: allow the PR bots.** Since 2 December 2026 GitHub blocks `pull_request_target` on public repositories unless an Actions policy allows it. Without one, welcome, merged-thanks, pr-labels, pr-hygiene and program trackers show `startup_failure` on every PR. The policy script allows that event for those files only:
    ```bash
