@@ -56,3 +56,17 @@ test('audit rejects a missing or unsupported theme', () => {
     assert.match(result.stderr, /Usage:/);
   }
 });
+
+test('file-issues rejects unknown flags and missing --repo value before doing any work', () => {
+  const typo = run('file-issues', 'issues.json', '--crete');
+  assert.equal(typo.status, 2);
+  assert.match(typo.stderr, /Unknown argument: --crete/);
+  assert.match(typo.stderr, /Usage:/);
+
+  for (const extra of [[], ['--create']]) {
+    const missing = run('file-issues', 'issues.json', '--repo', ...extra);
+    assert.equal(missing.status, 2);
+    assert.match(missing.stderr, /Missing value for --repo/);
+    assert.match(missing.stderr, /Usage:/);
+  }
+});
