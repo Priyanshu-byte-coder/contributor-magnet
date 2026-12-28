@@ -20,7 +20,7 @@ import { renderCard, badgeMarkdown } from './card.mjs';
 const { median, hours, MAINTAINER, GFI, HELP } = _internal;
 const DAY = 864e5;
 
-const USAGE = 'Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label] [--offline] [--json] [--sample N] [--theme dark|light]';
+const USAGE = 'Usage: node audit.mjs [path] [--repo owner/name] [--out dir] [--name label] [--offline] [--json] [--sample 1-100] [--theme dark|light]';
 
 function usageError(message) {
   console.error(message);
@@ -37,7 +37,12 @@ function parseArgs(argv) {
     else if (a === '--name') args.name = argv[++i];
     else if (a === '--offline') args.offline = true;
     else if (a === '--json') args.json = true;
-    else if (a === '--sample') args.sample = Number(argv[++i]);
+    else if (a === '--sample') {
+      const raw = argv[++i];
+      const n = raw !== undefined && raw.trim() !== '' ? Number(raw) : NaN;
+      if (!Number.isInteger(n) || n < 1 || n > 100) usageError('--sample must be a whole number from 1 to 100');
+      args.sample = n;
+    }
     else if (a === '--theme') {
       args.theme = argv[++i];
       if (!['dark', 'light'].includes(args.theme)) usageError('--theme must be dark or light');
