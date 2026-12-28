@@ -1,0 +1,85 @@
+# contributor-magnet: label every PR by type, area, size and first-timer status.
+#
+# Triage at a glance: "type: bug · area: docs · size: S · first-time contributor".
+# Type comes from the title (conventional commit prefixes) and the changed files.
+# Areas come from path globs you set in AREAS below.
+#
+# pull_request_target runs this file from the default branch and never checks out PR code.
+
+name: PR labels
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  pull-requests: write
+  issues: write
+  contents: read
+
+jobs:
+  label:
+    if: ${{ github.event.pull_request.user.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          # label -> comma-separated globs. Edit for your repo layout.
+          AREAS: |
+            {
+              "area: docs": "docs/**,**/*.md,**/*.mdx",
+              "area: ci": ".github/**",
+              "area: tests": "**/*.test.*,**/*.spec.*,test/**,tests/**,e2e/**,__tests__/**",
+              "area: i18n": "locales/**,messages/**,i18n/**,**/translations/**"
+            }
+          SIZE_LABELS: "true"
+          FIRST_TIMER_LABEL: "first-time contributor"
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const title = pr.title.toLowerCase();
+            const files = (await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 }))
+              .map((f) => f.filename);
+            const want = new Set();
+
+            const TYPES = [
+              [/^feat(\(|:|!)|^add\b|^implement/, 'type: feature'],
+              [/^fix(\(|:|!)|^bug|hotfix/, 'type: bug'],
+              [/^docs?(\(|:)/, 'type: docs'],
+              [/^test(s)?(\(|:)/, 'type: tests'],
+              [/^refactor(\(|:)/, 'type: refactor'],
+              [/^perf(\(|:)/, 'type: performance'],
+              [/^(ci|build)(\(|:)/, 'type: ci'],
+              [/^chore(\(|:)|^deps?(\(|:)/, 'type: chore'],
+              [/^style(\(|:)|^ui(\(|:)/, 'type: ui'],
+            ];
+            for (const [re, label] of TYPES) if (re.test(title)) want.add(label);
+
+            const glob = (g) => new RegExp('^' + g.trim().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
+            let areas = {};
+            try { areas = JSON.parse(process.env.AREAS || '{}'); } catch (e) { core.warning(`AREAS is not valid JSON: ${e.message}`); }
+            for (const [label, globs] of Object.entries(areas)) {
+              const res = globs.split(',').filter(Boolean).map(glob);
+              if (files.some((f) => res.some((re) => re.test(f)))) want.add(label);
+            }
+            // Docs-only or tests-only PRs get the type too, even without a prefix.
+            if (files.length && files.every((f) => /\.(md|mdx|rst|txt)$/i.test(f))) want.add('type: docs');
+
+            if (process.env.SIZE_LABELS === 'true') {
+              const lines = pr.additions + pr.deletions;
+              const size = lines < 10 ? 'XS' : lines < 50 ? 'S' : lines < 250 ? 'M' : lines < 1000 ? 'L' : 'XL';
+              want.add(`size: ${size}`);
+            }
+            if (process.env.FIRST_TIMER_LABEL && ['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER'].includes(pr.author_association)) {
+              want.add(process.env.FIRST_TIMER_LABEL);
+            }
+
+            const current = pr.labels.map((l) => l.name);
+            // Keep exactly one size label as the PR grows.
+            for (const old of current.filter((l) => l.startsWith('size: ') && !want.has(l))) {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name: old }).catch(() => {});
+            }
+            const add = [...want].filter((l) => !current.includes(l));
+            if (add.length) await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: add });
+            core.info(`#${pr.number}: ${add.join(', ') || 'no new labels'}`);

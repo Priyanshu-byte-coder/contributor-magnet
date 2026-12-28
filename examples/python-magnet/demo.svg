@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="96" viewBox="0 0 520 96" role="img" aria-labelledby="title">
+  <title id="title">Running wordcount with two words prints Words: 2</title>
+  <rect width="520" height="96" rx="8" fill="#162233"/>
+  <g font-family="monospace" font-size="17">
+    <text x="20" y="34" fill="#f3f5fa">$ python wordcount.py "hello world"</text>
+    <text x="20" y="70" fill="#8df3c4">Words: 2</text>
+  </g>
+</svg>
