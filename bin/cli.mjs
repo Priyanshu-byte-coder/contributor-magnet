@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { normalizeAuditArgs } from './args.mjs';
 
 const root = new URL('../skills/', import.meta.url);
 const COMMANDS = {
@@ -55,12 +56,7 @@ if (!COMMANDS[cmd]) {
 
 // audit takes owner/name as a bare argument too, unless a folder by that name exists here.
 if (cmd === 'audit') {
-  const i = rest.findIndex((a) => !a.startsWith('-'));
-  const prev = rest[i - 1];
-  const takesValue = ['--repo', '--out', '--name', '--sample'].includes(prev);
-  if (i >= 0 && !takesValue && /^[\w.-]+\/[\w.-]+$/.test(rest[i]) && !existsSync(rest[i])) {
-    rest.splice(i, 1, '--repo', rest[i]);
-  }
+  rest = normalizeAuditArgs(rest);
 }
 
 const script = fileURLToPath(new URL(COMMANDS[cmd][0], root));
