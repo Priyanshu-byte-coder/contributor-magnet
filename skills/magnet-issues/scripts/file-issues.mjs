@@ -14,21 +14,36 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
+const USAGE = "Usage:\n  node file-issues.mjs issues.json                 dry run: shows what would be created and what's a duplicate\n  node file-issues.mjs issues.json --create        actually create them\n  node file-issues.mjs issues.json --create --repo owner/name";
 const args = process.argv.slice(2);
 if (args.includes('-h') || args.includes('--help')) {
-  console.log("Usage:\n  node file-issues.mjs issues.json                 dry run: shows what would be created and what's a duplicate\n  node file-issues.mjs issues.json --create        actually create them\n  node file-issues.mjs issues.json --create --repo owner/name");
+  console.log(USAGE);
   process.exit(0);
 }
-const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const OPTIONS = new Set(['--create', '--repo']);
+for (const arg of args) {
+  if (arg.startsWith('--') && !OPTIONS.has(arg)) {
+    console.error(`Unknown argument: ${arg}`);
+    console.error(USAGE);
+    process.exit(2);
+  }
+}
+const repoIdx = args.indexOf('--repo');
+const repoArg = repoIdx !== -1 ? args[repoIdx + 1] : null;
+if (repoIdx !== -1 && (!repoArg || repoArg.startsWith('-'))) {
+  console.error('Missing value for --repo');
+  console.error(USAGE);
+  process.exit(2);
+}
 const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--repo');
 const CREATE = args.includes('--create');
 if (!file) {
-  console.error('Usage: node file-issues.mjs issues.json [--create] [--repo owner/name]');
+  console.error(USAGE);
   process.exit(2);
 }
 
 const gh = (argv, input) => execFileSync('gh', argv, { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'] });
-const repo = opt('--repo') || gh(['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner']).trim();
+const repo = repoArg || gh(['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner']).trim();
 const issues = JSON.parse(readFileSync(file, 'utf8'));
 
 const norm = (t) => t.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
