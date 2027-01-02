@@ -26,8 +26,24 @@ for (const arg of args) {
   }
 }
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const fail = (message) => {
+  console.error(message);
+  console.error(USAGE);
+  process.exit(2);
+};
+const valueFor = (name) => {
+  if (!args.includes(name)) return null;
+  const value = opt(name);
+  if (!value || value.startsWith('--')) fail(`Missing value for ${name}`);
+  return value;
+};
+const limitValue = valueFor('--limit');
+if (limitValue !== null && (!/^\d+$/.test(limitValue) || Number(limitValue) < 1)) {
+  fail(`Invalid --limit: ${limitValue} (expected a whole number of 1 or more)`);
+}
+const out = valueFor('--out');
 const root = resolve(args.find((a, i) => !a.startsWith('--') && !['--out', '--limit'].includes(args[i - 1])) || '.');
-const LIMIT = Number(opt('--limit') || 40);
+const LIMIT = Number(limitValue || 40);
 
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'build', 'out', '.next', 'vendor', 'target', '.venv', 'venv', '__pycache__', 'coverage', '.turbo', 'public', 'static', 'assets', 'migrations', 'generated', '__generated__', 'docs', 'examples', 'fixtures', '__fixtures__', '__mocks__']);
 const SRC = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.py', '.go', '.rs', '.rb', '.java', '.kt', '.swift', '.php', '.cs', '.vue', '.svelte', '.c', '.cc', '.cpp', '.h']);
@@ -102,7 +118,6 @@ if (pkg) {
 if (!files.some((p) => /^\.github\/workflows\//.test(p))) leads.push({ kind: 'tooling', level: 'intermediate', file: '.github/workflows', note: 'no CI workflow' });
 
 const counts = leads.reduce((m, l) => ({ ...m, [l.kind]: (m[l.kind] || 0) + 1 }), {});
-const out = opt('--out');
 if (out) writeFileSync(out, JSON.stringify(leads, null, 2));
 console.log(`Scanned ${files.length} files in ${root}`);
 console.log(`Leads: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') || 'none'}\n`);

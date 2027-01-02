@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const scan = fileURLToPath(new URL('../skills/magnet-issues/scripts/scan.mjs', import.meta.url));
+const calendar = fileURLToPath(new URL('../skills/magnet-programs/scripts/calendar.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [scan, ...args], { encoding: 'utf8' });
 
 function makeFixture(t, files) {
@@ -102,4 +103,16 @@ test('scan reports no-tests when a repo has source files and no test files', (t)
     leads.map((l) => ({ kind: l.kind, file: l.file, level: l.level })),
     [{ kind: 'no-tests', file: '', level: 'intermediate' }],
   );
+});
+
+test('scan rejects a bad --limit and a missing --out value, and calendar rejects unknown arguments with exit 2', (t) => {
+  const repo = makeFixture(t, { 'src/worker.js': 'export const run = () => 42;\n' });
+  for (const args of [['--limit', 'abc'], ['--limit', '0'], ['--limit', '-1'], ['--out'], ['--out', '--limit', '2']]) {
+    const result = run(repo, ...args);
+    assert.equal(result.status, 2, `${args.join(' ')}: ${result.stdout} ${result.stderr}`);
+    assert.match(result.stderr, /Usage:/);
+  }
+  const bogus = spawnSync(process.execPath, [calendar, '--bogus'], { encoding: 'utf8' });
+  assert.equal(bogus.status, 2, bogus.stderr);
+  assert.match(bogus.stderr, /Unknown argument/);
 });
