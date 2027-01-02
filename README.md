@@ -49,7 +49,20 @@ No install and no agent. Node 18+:
 npx contributor-magnet owner/name
 ```
 
-`npx contributor-magnet .` scores the repo you're in. `npx contributor-magnet --help` lists the other commands (scaffold, labels, bots, scan, pr-queue, ...).
+`npx contributor-magnet .` scores the repo you're in. Run `npx contributor-magnet <command> --help` for options on any command:
+
+| Command | What it does | Example |
+|---|---|---|
+| `audit` | Score a repo out of 100 (local path or `owner/name`) | `npx contributor-magnet audit owner/name` |
+| `scaffold` | Write CONTRIBUTING, issue forms, PR template, CoC | `npx contributor-magnet scaffold .` |
+| `labels` | Create or align labels (dry run until `--apply`) | `npx contributor-magnet labels --repo owner/name` |
+| `bots` | Install the contributor bot workflows | `npx contributor-magnet bots .` |
+| `bots-policy` | Allow the PR bots on a public repo (dry run until `--apply`) | `npx contributor-magnet bots-policy --repo owner/name` |
+| `scan` | Find good-first-issue candidates in the code | `npx contributor-magnet scan .` |
+| `file-issues` | File issues from a JSON list | `npx contributor-magnet file-issues issues.json --repo owner/name` |
+| `pr-queue` | Open PRs sorted by what to review first | `npx contributor-magnet pr-queue --repo owner/name` |
+| `merge-chain` | Update, wait for CI and merge PRs in order | `npx contributor-magnet merge-chain --repo owner/name` |
+| `calendar` | Rebuild or check the program calendar (`programs.ics`, `programs.md`) | `npx contributor-magnet calendar --check` |
 
 You get a score out of 100 across 7 categories, the five fixes worth the most points, and a `magnet-report/` folder with the full report, a report card image and a README badge. It uses `GITHUB_TOKEN` or your `gh` login when there is one; without a token, GitHub's anonymous rate limit allows only a few audits an hour.
 

@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeAuditArgs } from '../bin/args.mjs';
+import { COMMANDS, normalizeAuditArgs } from '../bin/args.mjs';
 
 const cli = fileURLToPath(new URL('../bin/cli.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
@@ -111,4 +111,15 @@ test('cli: normalizeAuditArgs skips value-taking flags before rewriting owner/na
     'owner/repo',
   ]);
   assert.deepEqual(normalizeAuditArgs(['local/dir'], (p) => p === 'local/dir'), ['local/dir']);
+});
+
+test('readme: CLI commands table lists every command in COMMANDS', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  for (const command of Object.keys(COMMANDS)) {
+    assert.match(
+      readme,
+      new RegExp(`^\\|\\s*\`${command}\`\\s*\\|`, 'm'),
+      `README.md CLI table is missing command "${command}"`,
+    );
+  }
 });
