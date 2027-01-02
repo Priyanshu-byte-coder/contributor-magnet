@@ -82,7 +82,7 @@ export function fakeGitHub(data = {}) {
       get: rec('repos.get', data.repo ?? { default_branch: 'main', has_discussions: true }),
       createCommitStatus: rec('repos.createCommitStatus', {}),
       getCollaboratorPermissionLevel: rec('repos.perm', { permission: 'read' }),
-      listCollaborators: rec('repos.listCollaborators', []),
+      listCollaborators: rec('repos.listCollaborators', data.collaborators ?? []),
     },
     pulls: { listFiles: rec('pulls.listFiles', data.files ?? []) },
   };

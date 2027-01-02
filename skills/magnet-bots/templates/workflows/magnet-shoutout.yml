@@ -67,11 +67,12 @@ jobs:
             }
 
             const ranked = [...people.entries()].sort((a, b) => b[1].length - a[1].length);
+            const total = ranked.reduce((sum, [, list]) => sum + list.length, 0);
             const rows = ranked.map(([login, list]) =>
               `| @${login}${firstTimers.has(login) ? ' 🌱' : ''} | ${list.length} | ${list.slice(0, 3).map((p) => `#${p.number}`).join(', ')} |`);
             const top = ranked.slice(0, 5).map(([login]) => `@${login}`).join(', ');
             const post = [
-              `${month} on ${repo}: ${prs.length} pull requests merged from ${people.size} contributors${firstTimers.size ? `, ${firstTimers.size} of them making their first contribution` : ''}.`,
+              `${month} on ${repo}: ${total} pull requests merged from ${people.size} contributors${firstTimers.size ? `, ${firstTimers.size} of them making their first contribution` : ''}.`,
               '',
               `Thank you ${top}${ranked.length > 5 ? ` and ${ranked.length - 5} more` : ''}. Every one of these shipped to real users.`,
               '',
