@@ -28,13 +28,21 @@ function usageError(message) {
   process.exit(2);
 }
 
+function requireValue(argv, index, flag) {
+  const value = argv[index];
+  if (value === undefined || value.trim() === '' || value.startsWith('-')) {
+    usageError(`${flag} requires a value`);
+  }
+  return value;
+}
+
 function parseArgs(argv) {
   const args = { path: null, repo: null, name: null, out: 'magnet-report', offline: false, json: false, sample: null, theme: 'dark' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--repo') args.repo = argv[++i];
-    else if (a === '--out') args.out = argv[++i];
-    else if (a === '--name') args.name = argv[++i];
+    if (a === '--repo') args.repo = requireValue(argv, ++i, '--repo');
+    else if (a === '--out') args.out = requireValue(argv, ++i, '--out');
+    else if (a === '--name') args.name = requireValue(argv, ++i, '--name');
     else if (a === '--offline') args.offline = true;
     else if (a === '--json') args.json = true;
     else if (a === '--sample') {
