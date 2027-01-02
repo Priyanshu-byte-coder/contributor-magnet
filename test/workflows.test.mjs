@@ -253,3 +253,40 @@ test('program: only opted-in PRs get labels, level comes from the linked issue',
   assert.deepEqual(added, ['PROGRAM_LABEL_HERE', 'level 2']);
   assert.equal(optedIn.find((c) => c.name === 'repos.createCommitStatus').params.state, 'success');
 });
+
+test('shoutout: post counts only outside contributors in the table', async () => {
+  const { script, env } = loadWorkflow(join(DIR, 'magnet-shoutout.yml'));
+  const merged = [
+    { number: 10, user: { login: 'maint', type: 'User' } },
+    { number: 11, user: { login: 'maint', type: 'User' } },
+    { number: 12, user: { login: 'dependabot[bot]', type: 'Bot' } },
+    { number: 13, user: { login: 'ana', type: 'User' } },
+    { number: 14, user: { login: 'ana', type: 'User' } },
+    { number: 15, user: { login: 'sam', type: 'User' } },
+  ];
+  const github = fakeGitHub({
+    collaborators: [{ login: 'maint', permissions: { push: true } }],
+    search: (p) => {
+      if (p.q.includes('author:ana')) return { total_count: 0, items: [] };
+      if (p.q.includes('author:sam')) return { total_count: 2, items: [] };
+      return { total_count: merged.length, items: merged };
+    },
+  });
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, _ms, ...args) => {
+    fn(...args);
+    return 0;
+  };
+  try {
+    await compile(script)(github, { repo: { owner: 'o', repo: 'r' } }, fakeCore(), { env });
+  } finally {
+    globalThis.setTimeout = realSetTimeout;
+  }
+  const issue = github.calls.find((c) => c.name === 'issues.create');
+  assert.ok(issue, 'shoutout issue was not created');
+  const { body } = issue.params;
+  assert.match(body, /on r: 3 pull requests merged from 2 contributors, 1 of them making their first contribution\./);
+  assert.match(body, /^\| @ana 🌱 \| 2 \| #13, #14 \|$/m);
+  assert.match(body, /^\| @sam \| 1 \| #15 \|$/m);
+  assert.doesNotMatch(body, /@maint|dependabot\[bot\]/);
+});
