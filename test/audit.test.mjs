@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runChecks, CHECKS, CATEGORIES, TOTAL } from '../skills/magnet-audit/scripts/checks.mjs';
 import { localFiles } from '../skills/magnet-audit/scripts/files.mjs';
 import { renderCard, badgeMarkdown } from '../skills/magnet-audit/scripts/card.mjs';
 
 const quiet = fileURLToPath(new URL('../examples/quiet-repo', import.meta.url));
+const auditScript = fileURLToPath(new URL('../skills/magnet-audit/scripts/audit.mjs', import.meta.url));
 
 // In-memory file provider for precise scenarios.
 const mem = (map) => ({ list: () => Object.keys(map), read: (p) => map[p] ?? null });
@@ -120,4 +122,18 @@ test('governance check: GOVERNANCE.md or a maintainer ladder in CONTRIBUTING', (
   assert.equal(byId({ 'CONTRIBUTING.md': '## Becoming a maintainer\nReview PRs for a while.' }).governance.earned, 1);
   assert.equal(byId({ 'CONTRIBUTING.md': 'A maintainer reviews within 3 days.' }).governance.earned, 0);
   assert.equal(byId({}).governance.earned, 0);
+});
+
+test('audit CLI rejects missing values for --repo, --out, and --name', () => {
+  const cases = [
+    ['.', '--offline', '--out'],
+    ['.', '--out', '--offline'],
+    ['.', '--repo'],
+    ['.', '--name'],
+  ];
+  for (const args of cases) {
+    const res = spawnSync(process.execPath, [auditScript, ...args], { encoding: 'utf8' });
+    assert.equal(res.status, 2, `${args.join(' ')} exited ${res.status}`);
+    assert.match(res.stderr, /requires a value/);
+  }
 });
